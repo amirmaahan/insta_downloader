@@ -233,6 +233,40 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void update() {
+            runOnUiThread(() -> {
+                if (!ready || busy) {
+                    js("upd.textContent='کمی صبر کنید.'");
+                    return;
+                }
+                busy = true;
+                js("dl.disabled=true");
+                new Thread(() -> {
+                    String result;
+                    try {
+                        YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(),
+                                YoutubeDL.UpdateChannel._STABLE);
+                        result = "موتور دانلود به‌روز است ✓";
+                    } catch (Exception e) {
+                        result = "به‌روزرسانی نشد. انترنت را بررسی کنید.";
+                    }
+                    String text = result;
+                    runOnUiThread(() -> {
+                        busy = false;
+                        js("dl.disabled=false;upd.textContent=" + JSONObject.quote(text));
+                    });
+                }).start();
+            });
+        }
+
+        @JavascriptInterface
+        public void share(String url) {
+            view(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, "اینستا دانلودر\n" + url), "اشتراک‌گذاری"));
+        }
+
+        @JavascriptInterface
         public void link(String url) {
             view(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         }
@@ -249,6 +283,23 @@ public class MainActivity extends Activity {
             return "data:image/jpeg;base64," + android.util.Base64.encodeToString(
                     out.toByteArray(), android.util.Base64.NO_WRAP);
         } catch (Exception e) {
+            return "";
+        } finally {
+            try { reader.release(); } catch (Exception ignored) { }
+        }
+    }
+
+    private void view(Intent intent) {
+        runOnUiThread(() -> {
+            try {
+                startActivity(intent);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "برنامه‌ای برای باز کردن پیدا نشد", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}
+xception e) {
             return "";
         } finally {
             try { reader.release(); } catch (Exception ignored) { }
