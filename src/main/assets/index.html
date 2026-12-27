@@ -121,8 +121,8 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
 <h3>موتور دانلود</h3><button class="b" onclick="upd.textContent='در حال به‌روزرسانی…';App.update()">به‌روزرسانی موتور دانلود</button><div id="upd"></div>
 <h3>ظاهر</h3><button class="b light" onclick="dark(!document.body.classList.contains('dark'))">حالت تاریک / روشن</button>
 <h3>برنامه</h3><button class="b light" onclick="App.share('https://myappkhana.com/fa/app/instadownloder')">اشتراک‌گذاری برنامه</button>
-<button class="b light" onclick="App.link('https://instadownloder.pages.dev/')">بررسی نسخهٔ جدید</button>
-<p>نسخه ۱</p></div></section>
+
+<p>نسخهٔ برنامه: ۱</p></div></section>
 <section id="s4"><div class="card" id="apps"></div></section>
 
 <nav>
@@ -148,7 +148,7 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
 <button class="b" style="background:#25d366" onclick="App.link('https://wa.me/93790811319')"></button>
 <button class="b" style="background:#229ed9" onclick="App.link('https://t.me/+93790811319')"></button>
 <button class="b" style="background:#f77737" onclick="App.link('sms:+93790811319')"></button></div>
-<div id="about"><p>اینستا دانلودر ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می‌کند. امکانات: مرورگر داخلی و فهرست ذخیره‌شده‌ها. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.</p><p><b>توسعه‌دهنده و برنامه‌نویس: امیر احمدی</b></p></div>
+<div id="about"><p>«اینستا دانلودر» راهی ساده و سریع برای ذخیرهٔ ویدیوهای پست و ریلز اینستاگرام روی گوشی شماست. پیوند را کپی کنید، برنامه را باز کنید و دکمهٔ دانلود را بزنید.</p><p><b>توسعه‌دهنده و برنامه‌نویس: امیر احمدی</b></p></div>
 <div id="feed"><textarea id="note" rows="4" placeholder="نظر خود را بنویسید"></textarea><button class="b" onclick="if(note.value.trim())App.link('https://wa.me/93790811319?text='+encodeURIComponent(note.value))">ارسال در واتساپ</button></div>
 <button class="b light" onclick="info.style.display='none'">بستن</button>
 </div></div>
@@ -241,7 +241,7 @@ const ps=new Map([
 ['پیامک','ایس ایم ایس'],
 ['ارسال در واتساپ','په واټساپ یې ولیږئ'],
 ['نظر خود را بنویسید','خپل نظر ولیکئ'],
-['اینستا دانلودر ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می\u200cکند. امکانات: مرورگر داخلی و فهرست ذخیره\u200cشده\u200cها. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.','انسټا ډاونلوډر د پوسټ او ریلز عامې ویډیوګانې په موبایل کې خوندي کوي. ځانګړنې: دننی براوزر او د خوندي شویو لړلیک. یوازې خپل یا اجازه لرونکي مواد ډاونلوډ کړئ. دا اپ له Instagram سره تړاو نه لري.'],
+
 ['توسعه\u200cدهنده و برنامه\u200cنویس: امیر احمدی','جوړوونکی او پروګرامر: امیر احمدي'],
 ['۱. در اینستاگرام پیوند ریلز یا پست را کپی کنید.','۱. په انسټاګرام کې د ریلز یا پوسټ لینک کاپي کړئ.'],
 ['۲. «جای\u200cگذاری پیوند» را بزنید.','۲. «لینک پېسټ کړئ» ووهئ.'],
@@ -460,7 +460,7 @@ body.dark.plain{background:#121014}
    '</div><h2 class="gh">بیشتر</h2><div class="grp">'+
    row('M20 11a8 8 0 10-2 6M20 4v7h-7','موتور دانلود','به‌روزرسانی',"upd.textContent='در حال به‌روزرسانی…';App.update()")+
    row('M12 15V3M7 8l5-5 5 5M4 14v6h16v-6','اشتراک‌گذاری برنامه','برای دوستان بفرستید',"App.share('https://myappkhana.com/fa/app/instadownloder')")+
-   row('M12 3v12M7 10l5 5 5-5M4 20h16','نسخهٔ جدید','نسخهٔ فعلی: ۱',"App.link('https://instadownloder.pages.dev/')")+
+    row('M12 3v12M7 10l5 5 5-5M4 20h16','نسخهٔ برنامه','۱','','<em></em>')+
    '</div><div id="upd"></div>';
 
   const oldTab=tab;
@@ -493,7 +493,7 @@ body.dark.plain{background:#121014}
 (function(){
   [['هر وقت خواستید پیام بدهید','هر وخت مو چې خوښه وه پیغام راولیږئ'],['نسخهٔ ۱','نسخه ۱'],
    ['نظر شما برای ما مهم است','ستاسو نظر موږ ته مهم دی'],
-   ['ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می\u200cکند. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.','د پوسټ او ریلز عامې ویډیوګانې په موبایل کې خوندي کوي. یوازې خپل یا اجازه لرونکي مواد ډاونلوډ کړئ. دا اپ له Instagram سره تړاو نه لري.'],
+    ['«اینستا دانلودر» راهی ساده و سریع برای ذخیرهٔ ویدیوهای پست و ریلز اینستاگرام روی گوشی شماست. پیوند را کپی کنید، برنامه را باز کنید و دکمهٔ دانلود را بزنید.','«انسټا ډاونلوډر» ستاسو په موبایل کې د انسټاګرام د پوسټ او ریلز ویډیوګانو د خوندي کولو ساده او چټکه لار ده. لینک کاپي کړئ، اپ پرانیزئ او د ډاونلوډ تڼۍ ووهئ.'],['✓ دانلود ویدیو یا فقط صدا','✓ ویډیو یا یوازې غږ ډاونلوډ'],['✓ قرار گرفتن خودکار پیوند کپی\u200cشده','✓ د کاپي شوي لینک اتومات ځای پر ځای کول'],['نسخهٔ برنامه','د اپ نسخه'],
    ['✓ مرورگر داخلی','✓ دننی براوزر'],['✓ فهرست ذخیره\u200cشده\u200cها','✓ د خوندي شویو لړلیک'],
    ['توسعه\u200cدهنده و برنامه\u200cنویس','جوړوونکی او پروګرامر'],['امیر احمدی','امیر احمدي'],
    ['پیشنهاد','وړاندیز'],['مشکل','ستونزه'],['تشکر','مننه']].forEach(x=>ps.set(x[0],x[1]));
@@ -513,8 +513,8 @@ body.dark.plain{background:#121014}
 
   $('contact').querySelectorAll('img').forEach((m,i)=>{ const f=()=>{ m.outerHTML=[phone,plane][i]; }; m.onerror=f; if(m.complete&&!m.naturalWidth) f(); });
 
-  $('about').innerHTML='<div class="bx">ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می‌کند. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.</div>'+
-    '<div class="bx"><div>✓ مرورگر داخلی</div><div>✓ فهرست ذخیره‌شده‌ها</div></div>'+
+  $('about').innerHTML='<div class="bx">«اینستا دانلودر» راهی ساده و سریع برای ذخیرهٔ ویدیوهای پست و ریلز اینستاگرام روی گوشی شماست. پیوند را کپی کنید، برنامه را باز کنید و دکمهٔ دانلود را بزنید.</div>'+
+    '<div class="bx"><div>✓ دانلود ویدیو یا فقط صدا</div><div>✓ قرار گرفتن خودکار پیوند کپی‌شده</div><div>✓ مرورگر داخلی</div><div>✓ فهرست ذخیره‌شده‌ها</div></div>'+
     '<div class="bx"><div>توسعه‌دهنده و برنامه‌نویس</div><b>امیر احمدی</b></div>';
 
   let kind='';
@@ -975,13 +975,31 @@ body.saved #hbtn{display:flex}
 .lock{display:flex;align-items:center;justify-content:center;background:#2a1f28;color:#fff;font-weight:bold;font-size:24px}
 .adcard b{display:block;font-size:14px;margin-bottom:8px}
 .adbtn{display:inline-block;border:0;border-radius:20px;background:#25d366;color:#fff;padding:8px 18px;font-weight:bold}
-#adpop{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center}
-#adbox{width:min(500px,92vw);max-height:min(560px,86vh);overflow:auto;background:#fff;border-radius:24px;padding:16px;text-align:center}
-#adbox .adpic{width:100%;height:min(280px,38vh);object-fit:contain}
-#adbox .ad{margin:0;box-shadow:none}#adbox .adbtn,#adbox .b{width:100%;margin-top:10px}
-.dark .ad,.dark #adbox{background:#201c24;color:#eee}
+.dots{display:flex;justify-content:center;gap:5px;padding:0 0 10px;direction:ltr}
+.dots i{width:7px;height:7px;border-radius:7px;background:#8886;transition:width .3s}.dots i.on{width:18px;background:#c2185b}
+.addesc,.adprice{display:none}
+#adpop{display:none;position:fixed;inset:0;z-index:30;flex-direction:column;background:#fff;text-align:right}
+#adbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-shadow:0 1px 8px #0001}
+#adx{width:42px;height:42px;border:0;border-radius:14px;background:#fce4ec;color:#c2185b;font-size:20px}
+#adbox{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#addock{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 14px #0002}
+#addock:empty{display:none}#addock button{width:100%;margin:0;padding:15px;border-radius:30px;font-size:16px}
+#adbox .ad{margin:0;box-shadow:none;border-radius:0}
+#adpop .adcard{flex-direction:column;align-items:stretch;gap:0;box-sizing:border-box;min-width:0;padding:0 0 12px}
+#adpop .adpic{width:100%;height:auto;border-radius:0;object-fit:cover}
+#adpop .lock{aspect-ratio:1}
+#adpop .adcard>div:last-child{min-width:0;padding:14px 16px 0;line-height:1.9;overflow-wrap:anywhere}
+#adpop .adcard>div:last-child>b:first-child{font-size:19px}
+#adpop .addesc,#adpop .adprice{display:block}#adpop .adcard .adbtn{display:none}
+html.adlock,html.adlock body{overflow:hidden}
+#adzoom{display:none;position:fixed;inset:0;z-index:2;background:#000}
+#adzoom>div{width:100%;height:100%;overflow:auto;display:flex;direction:ltr;overscroll-behavior:contain}
+#adzoom img{width:100%;margin:auto;flex:none}#adzoom.big img{width:250%}
+#adzoom button{position:absolute;top:14px;right:16px;width:42px;height:42px;border:0;border-radius:14px;background:#fff;color:#c2185b;font-size:20px}
+#s0 .card .b:disabled{opacity:.45}
+.dark .ad,.dark #adpop{background:#201c24;color:#eee}
 </style>
-<div id="adpop"><div id="adbox"></div></div>
+<div id="adpop"><div id="adbar"><b id="adtitle"></b><button id="adx" aria-label="بستن">✕</button></div><div id="adbox"></div><div id="addock"></div><div id="adzoom"><button aria-label="بستن">✕</button><div><img alt=""></div></div></div>
 <script>
 (function(){
   if(!window.App||!App.ads) return;
@@ -989,63 +1007,81 @@ body.saved #hbtn{display:flex}
   const store=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; };
   const adult=()=>store('adult')==='1', hidden=p=>p.adult&&!adult(), pop=document.getElementById('adpop'), box=document.getElementById('adbox');
   const all=()=>{ try{ return JSON.parse(App.ads()); }catch(e){ return []; } };
-  // شش محصول تازه؛ تا همه دیده نشوند تکرار نمی‌شود
-  function batch(){
-    const list=all(); let seen=JSON.parse(store('adSeen')||'[]');
-    let next=list.filter(p=>!seen.includes(p.image));
-    if(next.length<Math.min(6,list.length)){
-      seen=next.map(p=>p.image);
-      next=next.concat(list.filter(p=>!seen.includes(p.image)).sort(()=>Math.random()-.5));
+  // هر اسلایدر ده محصول؛ بدون تکرار در یک اسلایدر و بین اسلایدرها
+  function batch(self){
+    const list=[...new Map(all().map(p=>[p.image,p])).values()];
+    const used=new Set(slots.filter(s=>s!==self).flatMap(s=>s.items().map(p=>p.image)));
+    let pool=list.filter(p=>!used.has(p.image));
+    if(pool.length<Math.min(10,list.length)) pool=list;
+    let seen=JSON.parse(store('adSeen')||'[]');
+    let next=pool.filter(p=>!seen.includes(p.image)).slice(0,10);
+    if(next.length<Math.min(10,pool.length)){
+      next=next.concat(pool.filter(p=>!next.includes(p)).sort(()=>Math.random()-.5).slice(0,10-next.length));
+      seen=[];
     }
-    next=next.slice(0,6);
-    store('adSeen',JSON.stringify(seen.concat(next.map(p=>p.image).filter(i=>!seen.includes(i)))));
+    store('adSeen',JSON.stringify([...new Set(seen.concat(next.map(p=>p.image)))]));
     return next;
   }
   function picture(p){
     if(hidden(p)) return el('div','adpic lock','+18');
     const i=el('img','adpic'); i.src=App.adImage(p.image); i.alt=p.title; return i;
   }
-  const order=p=>{ const b=el('button','adbtn','سفارش در واتساپ'); b.onclick=e=>{ e.stopPropagation(); App.link('https://wa.me/93790416918?text='+encodeURIComponent('سلام، می‌خواهم سفارش بدهم: '+p.title)); }; return b; };
-  const close=()=>pop.style.display='none';
-  pop.onclick=e=>{ if(e.target===pop) close(); };
-  const closer=()=>{ const b=el('button','b light','بستن'); b.onclick=close; return b; };
+  const order=p=>{ const b=el('button','adbtn','سفارش در واتساپ'); b.onclick=e=>{ e.stopPropagation(); App.link('https://wa.me/93790416918?text='+encodeURIComponent('سلام، می‌خواهم سفارش بدهم: '+p.title+(p.url?'\n'+p.url:''))); }; return b; };
+  const dock=document.getElementById('addock'), root_=document.documentElement;
+  const zoom=document.getElementById('adzoom'), big=zoom.querySelector('img');
+  const unzoom=()=>{ zoom.style.display='none'; zoom.classList.remove('big'); };
+  box.addEventListener('click',e=>{ if(e.target.matches('img.adpic')){ big.src=e.target.src; zoom.style.display='block'; } });
+  big.onclick=()=>zoom.classList.toggle('big');
+  zoom.querySelector('button').onclick=unzoom;
+  const close=()=>{ unzoom(); pop.style.display='none'; root_.classList.remove('adlock'); dock.textContent=''; box.textContent=''; if(App.adClosed) App.adClosed(); };
+  const open=title=>{ document.getElementById('adtitle').textContent=title; pop.style.display='flex'; root_.classList.add('adlock'); box.scrollTop=0; };
+  document.getElementById('adx').onclick=close;
+  const info=p=>{ const d=el('div'); d.append(el('b','',hidden(p)?'محصول مخصوص بزرگ‌سالان':p.title));
+    if(!hidden(p)) d.append(el('p','addesc',p.desc||''),el('b','adprice',p.price||'')); return d; };
+  function action(p){
+    if(!hidden(p)) return order(p);
+    const yes=el('button','b','۱۸ سال یا بیشتر دارم'); yes.onclick=()=>{ store('adult','1'); slots.forEach(s=>s.draw()); if(box.contains(done)) dock.replaceChildren(action(done.current())); else detail(p); };
+    return yes;
+  }
   function detail(p){
-    box.textContent='';
-    if(hidden(p)){
-      const yes=el('button','b','۱۸ سال یا بیشتر دارم'); yes.onclick=()=>{ store('adult','1'); slots.forEach(s=>s.draw()); detail(p); };
-      box.append(picture(p),el('h3','','محصول مخصوص بزرگ‌سالان'),yes,closer());
-    } else box.append(picture(p),el('h3','',p.title),el('p','',p.desc||''),el('b','',p.price||''),order(p),closer());
-    pop.style.display='flex';
+    const c=el('div','adcard'); c.append(picture(p),info(p));
+    box.replaceChildren(c); dock.replaceChildren(action(p)); open('تبلیغ');
   }
   function slider(){
     const root=el('div','ad'), head=el('div','adhead'), view=el('div','adview'), track=el('div','adtrack');
-    let items=[], n=0, x=0, swiped=false;
+    let items=[], n=0, x=0, swiped=false, held=false, touched=0;
+    const release=()=>{ held=false; touched=Date.now(); };
+    const dots=el('div','dots');
     const shop=el('span','','فروشگاه پارمیس '), again=el('button','','↻'); shop.append(again);
-    head.append(el('em','','تبلیغ'),shop); view.append(track); root.append(head,view);
-    const go=i=>{ n=(i+items.length)%items.length||0; track.style.transform='translateX('+(-100*n)+'%)'; };
+    head.append(el('em','','تبلیغ'),shop); view.append(track); root.append(head,view,dots);
+    const go=i=>{ n=(i+items.length)%items.length||0; track.style.transform='translateX('+(-100*n)+'%)';
+      [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===n));
+      if(box.contains(root)&&items[n]) dock.replaceChildren(action(items[n])); };
+    root.items=()=>items; root.current=()=>items[n];
     root.draw=()=>{
       track.textContent='';
       items.forEach(p=>{
-        const c=el('div','adcard'), info=el('div');
-        info.append(el('b','',hidden(p)?'محصول مخصوص بزرگ‌سالان':p.title),order(p));
-        if(hidden(p)) info.lastChild.textContent='تأیید سن';
-        if(hidden(p)) info.lastChild.onclick=null;
-        c.append(picture(p),info); c.onclick=()=>{ if(!swiped) detail(p); }; track.append(c);
+        const c=el('div','adcard'), d=info(p), b=order(p);
+        if(hidden(p)){ b.textContent='تأیید سن'; b.onclick=null; }
+        d.append(b);
+        c.append(picture(p),d); c.onclick=()=>{ if(!swiped&&!box.contains(root)) detail(p); }; track.append(c);
       });
+      dots.replaceChildren(...items.map(()=>el('i')));
       root.classList.toggle('on',items.length>0); if(items.length) go(n);
     };
-    root.load=()=>{ items=batch(); n=0; root.draw(); };
+    root.load=()=>{ items=batch(root); n=0; root.draw(); };
     again.onclick=root.load;
-    view.addEventListener('touchstart',e=>{ x=e.touches[0].clientX; swiped=false; },{passive:true});
-    view.addEventListener('touchend',e=>{ const d=e.changedTouches[0].clientX-x; if(Math.abs(d)>40&&items.length){ swiped=true; go(n+(d<0?1:-1)); } },{passive:true});
-    setInterval(()=>{ if(items.length&&!document.hidden) go(n+1); },4000);
+    view.addEventListener('touchstart',e=>{ x=e.touches[0].clientX; swiped=false; held=true; },{passive:true});
+    view.addEventListener('touchcancel',release,{passive:true});
+    view.addEventListener('touchend',e=>{ release(); const d=e.changedTouches[0].clientX-x; if(Math.abs(d)>40&&items.length){ swiped=true; go(n+(d<0?1:-1)); } },{passive:true});
+    setInterval(()=>{ if(items.length&&!document.hidden&&!box.contains(root)&&!held&&Date.now()-touched>4000) go(n+1); },4000);
     return root;
   }
   const home=slider(), saved=slider(), done=slider(), slots=[home,saved,done];
   document.querySelector('#s0 .card').after(home);
   files.before(saved);
   home.load();
-  window.adsReady=()=>{ if(!home.classList.contains('on')) home.load(); };
+  window.adsReady=()=>{ if(home.items().length<10) home.load(); };
   setTimeout(()=>App.adsSync(),30000);
   const oldTab=tab;
   tab=function(n){ oldTab(n); if(n==2) saved.load(); };
@@ -1054,12 +1090,24 @@ body.saved #hbtn{display:flex}
     oldSvc(running,p,message,waiting);
     if(was&&!running&&message==='ذخیره شد ✓'){
       done.load();
-      if(done.classList.contains('on')){ box.textContent=''; box.append(el('h3','','ذخیره شد ✓'),done,closer()); pop.style.display='flex'; }
+      if(done.classList.contains('on')){ if(App.adShown) App.adShown(); box.replaceChildren(done); open('ذخیره شد ✓'); dock.replaceChildren(action(done.current())); }
     }
     was=running;
   };
   const oldBack=window.goBack;
-  window.goBack=()=>{ if(pop.style.display==='flex'){ close(); return true; } return oldBack(); };
+  window.goBack=()=>{ if(zoom.style.display==='block'){ unzoom(); return true; } if(pop.style.display==='flex'){ close(); return true; } return oldBack(); };
+})();
+</script>
+<script>
+(function(){
+  const audio=dl.nextElementSibling, set=window.setUrl;
+  let busy=dl.disabled;
+  const valid=()=>/^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(p|reel|reels|tv|stories|share)\/[\w.-]+/.test(url.value.trim());
+  const refresh=()=>[dl,audio].forEach(b=>b.toggleAttribute('disabled',busy||!valid()));
+  // اپ با dl.disabled آماده بودن موتور را اعلام می‌کند
+  Object.defineProperty(dl,'disabled',{get:()=>busy,set:v=>{ busy=!!v; refresh(); }});
+  window.setUrl=u=>{ set(u); refresh(); };
+  refresh();
 })();
 </script>
 </body>
