@@ -19,7 +19,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MainActivity extends Activity {
     private WebView ui, browser;
     private LinearLayout overlay;
-    private boolean ready, busy, loaded;
+    private boolean ready, updating, loaded;
+    private final java.util.concurrent.ExecutorService thumbPool =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private volatile boolean appBusy, appCancelled;
     private String shared;
     private final ConcurrentHashMap<String, String> thumbs = new ConcurrentHashMap<>();
 
@@ -63,6 +66,9 @@ public class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT <= 29)
             requestPermissions(new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 1);
+        else if (Build.VERSION.SDK_INT >= 33)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
+        DownloadService.listener = this::render;
 
         new Thread(() -> {
             try {
@@ -87,7 +93,7 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (overlay.getVisibility() == 0) {
             if (browser.canGoBack()) browser.goBack();
-            else overlay.setVisibility(8);
+            else js("goBack()");
             return;
         }
         // اول در HTML یک قدم عقب برو؛ در صفحهٔ اصلی برنامه بسته نمی‌شود و به پس‌زمینه می‌رود
@@ -105,12 +111,27 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (!loaded) return;
-        js("dl.disabled=" + (!ready || busy));
-        if (ready && !busy) js("msg.textContent='آماده است.'");
+        js("dl.disabled=" + !ready);
+        if (ready) js("msg.textContent='آماده است.'");
         if (ready && shared != null) {
             js("setUrl(" + JSONObject.quote(shared) + ")");
             shared = null;
         }
+        render();
+    }
+
+    private void render() {
+        runOnUiThread(() -> {
+            if (loaded) js("window.svc&&svc(" + DownloadService.running + "," + DownloadService.progress
+                    + "," + JSONObject.quote(DownloadService.message) + "," + DownloadService.waiting() + ")");
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        DownloadService.listener = null;
+        thumbPool.shutdownNow();
+        super.onDestroy();
     }
 
     private void js(String code) {
@@ -122,68 +143,82 @@ public class MainActivity extends Activity {
     }
 
     private File folder() {
-        File dir = new File(Environment.getExternalStoragePublicDirectory(
-                Environment.DIRECTORY_DOWNLOADS), "InstaDownloader");
-        dir.mkdirs();
-        return dir;
+        return DownloadService.folder();
     }
 
-    private void start(String url) {
-        if (!ready || busy) { say("کمی صبر کنید."); return; }
+    private void start(String url) { start(url, false); }
+
+    private void start(String url, boolean audio) {
+        if (!ready || updating) { say("کمی صبر کنید."); return; }
         if (url == null || !(url.startsWith("https://www.instagram.com/")
                 || url.startsWith("https://instagram.com/"))) {
             say("لینک درست اینستاگرام را وارد کنید.");
             return;
         }
-        busy = true;
-        js("dl.disabled=true;bar.value=0;bar.style.display='block'");
-        say("در حال دانلود…");
-        new Thread(() -> {
-            String result;
-            try {
-                try {
-                    fetch(url);
-                } catch (Exception first) {
-                    // موتور فقط وقتی دانلود ناموفق شود به‌روز می‌شود (حداکثر روزی یک بار)
-                    SharedPreferences prefs = getPreferences(MODE_PRIVATE);
-                    long now = System.currentTimeMillis();
-                    if (now - prefs.getLong("lastUpdate", 0) <= 86400000L) throw first;
-                    say("در حال به‌روزرسانی…");
-                    YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(),
-                            YoutubeDL.UpdateChannel._STABLE);
-                    prefs.edit().putLong("lastUpdate", now).apply();
-                    say("در حال دانلود…");
-                    fetch(url);
-                }
-                File[] files = folder().listFiles();
-                if (files != null)
-                    for (File f : files)
-                        MediaScannerConnection.scanFile(this, new String[]{f.getPath()}, null, null);
-                result = "ذخیره شد ✓";
-            } catch (Exception e) {
-                result = "دانلود نشد: " + e.getMessage();
-            }
-            String text = result;
-            runOnUiThread(() -> {
-                busy = false;
-                js("dl.disabled=false;bar.style.display='none'");
-                say(text);
-            });
-        }).start();
+        DownloadService.add(this, url, audio);
+        js("setUrl('')");
     }
 
-    private void fetch(String url) throws Exception {
-        YoutubeDLRequest request = new YoutubeDLRequest(url);
-        request.addOption("-o", folder().getAbsolutePath() + "/%(title).40s_%(id)s.%(ext)s");
-        request.addOption("-f", "b[ext=mp4]/b");
-        request.addOption("--no-mtime");
-        YoutubeDL.getInstance().execute(request, "download", (progress, eta, line) -> {
-            js("bar.value=" + Math.max(0, progress.intValue()));
-            return kotlin.Unit.INSTANCE;
-        });
+    private void downloadApk(String id) {
+        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        dir.mkdirs();
+        File target = new File(dir, id + ".apk");
+        for (int i = 1; target.exists(); i++) target = new File(dir, id + "-" + i + ".apk");
+        java.net.HttpURLConnection c = null;
+        boolean ok = false, created = false;
+        try {
+            c = (java.net.HttpURLConnection)
+                    new java.net.URL("https://amirapps.pages.dev/" + id + ".apk").openConnection();
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(30000);
+            String type = c.getContentType();
+            if (c.getResponseCode() != 200 || (type != null && type.startsWith("text/html")))
+                throw new java.io.IOException("not an apk");
+            long total = c.getContentLengthLong(), done = 0, shown = 0;
+            try (java.io.InputStream in = c.getInputStream();
+                 java.io.OutputStream out = new java.io.FileOutputStream(target)) {
+                created = true;
+                byte[] buffer = new byte[32768];
+                int n;
+                while (!appCancelled && (n = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, n);
+                    done += n;
+                    long now = System.currentTimeMillis();
+                    if (now - shown > 300) {
+                        shown = now;
+                        js("appProg(" + done + "," + total + ")");
+                    }
+                }
+            }
+            ok = !appCancelled && (total < 0 || done == total);
+            if (ok) {
+                js("appProg(" + done + "," + done + ")");
+                MediaScannerConnection.scanFile(this, new String[]{target.getPath()}, null, null);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) c.disconnect();
+        }
+        if (!ok && created) target.delete();
+        appBusy = false;
+        js("appEnd('" + (ok ? "ok" : appCancelled ? "cancel" : "error") + "',"
+                + JSONObject.quote(target.getName()) + ")");
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public String icon() {
+            android.graphics.drawable.Drawable d = getApplicationInfo().loadIcon(getPackageManager());
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                    256, 256, android.graphics.Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, 256, 256);
+            d.draw(new android.graphics.Canvas(bitmap));
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+            return "data:image/png;base64," + android.util.Base64.encodeToString(
+                    out.toByteArray(), android.util.Base64.NO_WRAP);
+        }
+
         @JavascriptInterface
         public void paste() {
             runOnUiThread(() -> {
@@ -196,43 +231,72 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void preview(String link) {
-            new Thread(() -> {
-                String image = "", title = "";
-                try {
-                    if (ready && (link.startsWith("https://www.instagram.com/")
-                            || link.startsWith("https://instagram.com/"))) {
-                        YoutubeDLRequest request = new YoutubeDLRequest(link);
-                        request.addOption("--playlist-items", "1");
-                        com.yausername.youtubedl_android.mapper.VideoInfo info =
-                                YoutubeDL.getInstance().getInfo(request);
-                        title = info.getTitle() == null ? "" : info.getTitle();
-                        android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(
-                                new java.net.URL(info.getThumbnail()).openStream());
-                        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-                        bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 75, out);
-                        image = "data:image/jpeg;base64," + android.util.Base64.encodeToString(
-                                out.toByteArray(), android.util.Base64.NO_WRAP);
-                    }
-                } catch (Exception e) {
-                    image = "";
-                }
-                js("showPreview(" + JSONObject.quote(link) + "," + JSONObject.quote(image)
-                        + "," + JSONObject.quote(title) + ")");
-            }).start();
-        }
-
-        @JavascriptInterface
         public void download(String url) {
             runOnUiThread(() -> start(url.trim()));
         }
 
         @JavascriptInterface
-        public void browse() {
+        public void audio(String url) {
+            runOnUiThread(() -> start(url.trim(), true));
+        }
+
+        @JavascriptInterface
+        public void cancel() {
+            DownloadService.cancel();
+        }
+
+        @JavascriptInterface
+        public String history() {
+            return getSharedPreferences("history", MODE_PRIVATE).getString("list", "[]");
+        }
+
+        @JavascriptInterface
+        public void logout() {
             runOnUiThread(() -> {
+                CookieManager.getInstance().removeAllCookies(null);
+                CookieManager.getInstance().flush();
+                browser.loadUrl("https://www.instagram.com/");
+                Toast.makeText(MainActivity.this, "از حساب خارج شدید", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @JavascriptInterface
+        public void appDownload(String id) {
+            if (!id.matches("[a-z0-9_-]+")) return;
+            if (appBusy) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "یک دانلود در جریان است", Toast.LENGTH_SHORT).show());
+                return;
+            }
+            appBusy = true;
+            appCancelled = false;
+            new Thread(() -> downloadApk(id)).start();
+        }
+
+        @JavascriptInterface
+        public void appCancel() {
+            appCancelled = true;
+        }
+
+        @JavascriptInterface
+        public void showDownloads() {
+            view(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS));
+        }
+
+        @JavascriptInterface
+        public void browse(int navHeight) {
+            runOnUiThread(() -> {
+                FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) overlay.getLayoutParams();
+                params.bottomMargin = navHeight;
+                overlay.setLayoutParams(params);
                 if (browser.getUrl() == null) browser.loadUrl("https://www.instagram.com/");
                 overlay.setVisibility(0);
             });
+        }
+
+        @JavascriptInterface
+        public void hideBrowser() {
+            runOnUiThread(() -> overlay.setVisibility(8));
         }
 
         @JavascriptInterface
@@ -248,8 +312,12 @@ public class MainActivity extends Activity {
                     String key = n + ":" + f.length();
                     String img = thumbs.get(key);
                     if (img == null) {
-                        img = thumb(f);
-                        thumbs.put(key, img);
+                        img = "";
+                        thumbPool.execute(() -> {
+                            String made = thumb(f);
+                            thumbs.put(key, made);
+                            js("thumb(" + JSONObject.quote(n) + "," + JSONObject.quote(made) + ")");
+                        });
                     }
                     try {
                         list.put(new JSONObject().put("name", n).put("img", img));
@@ -262,7 +330,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void open(String name) {
             withUri(name, uri -> view(new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, "video/*")
+                    .setDataAndType(uri, type(name))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)));
         }
 
@@ -270,7 +338,7 @@ public class MainActivity extends Activity {
         public void shareFile(String name) {
             withUri(name, uri -> {
                 Intent send = new Intent(Intent.ACTION_SEND)
-                        .setType("video/*")
+                        .setType(type(name))
                         .putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 send.setClipData(ClipData.newRawUri("video", uri));
@@ -300,11 +368,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void update() {
             runOnUiThread(() -> {
-                if (!ready || busy) {
+                if (!ready || updating || DownloadService.running) {
                     js("upd.textContent='کمی صبر کنید.'");
                     return;
                 }
-                busy = true;
+                updating = true;
                 js("dl.disabled=true");
                 new Thread(() -> {
                     String result;
@@ -317,7 +385,7 @@ public class MainActivity extends Activity {
                     }
                     String text = result;
                     runOnUiThread(() -> {
-                        busy = false;
+                        updating = false;
                         js("dl.disabled=false;upd.textContent=" + JSONObject.quote(text));
                     });
                 }).start();
@@ -335,6 +403,10 @@ public class MainActivity extends Activity {
         public void link(String url) {
             view(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         }
+    }
+
+    private static String type(String name) {
+        return name.contains("_audio.") ? "audio/*" : "video/*";
     }
 
     private interface UriAction {
