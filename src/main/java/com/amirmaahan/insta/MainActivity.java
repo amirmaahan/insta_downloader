@@ -12,12 +12,15 @@ import com.yausername.youtubedl_android.YoutubeDLRequest;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.File;
+import java.util.Arrays;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MainActivity extends Activity {
     private WebView ui, browser;
     private LinearLayout overlay;
     private boolean ready, busy, loaded;
     private String shared;
+    private final ConcurrentHashMap<String, String> thumbs = new ConcurrentHashMap<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -26,6 +29,7 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         ui = new WebView(this);
         ui.getSettings().setJavaScriptEnabled(true);
+        ui.getSettings().setDomStorageEnabled(true);
         ui.addJavascriptInterface(new Bridge(), "App");
         ui.setWebViewClient(new WebViewClient() {
             public void onPageFinished(WebView v, String u) { loaded = true; refresh(); }
@@ -62,10 +66,16 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             try {
                 YoutubeDL.getInstance().init(getApplicationContext());
-                try {
-                    YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(),
-                            YoutubeDL.UpdateChannel._STABLE);
-                } catch (Exception ignored) { }
+                // به‌روزرسانی خودکار فقط روزی یک بار
+                SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+                long now = System.currentTimeMillis();
+                if (now - prefs.getLong("lastUpdate", 0) > 86400000L) {
+                    try {
+                        YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(),
+                                YoutubeDL.UpdateChannel._STABLE);
+                        prefs.edit().putLong("lastUpdate", now).apply();
+                    } catch (Exception ignored) { }
+                }
                 runOnUiThread(() -> { ready = true; say("آماده است."); refresh(); });
             } catch (Exception e) {
                 say("خطا در آماده‌سازی: " + e.getMessage());
@@ -84,9 +94,18 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (overlay.getVisibility() != 0) super.onBackPressed();
-        else if (browser.canGoBack()) browser.goBack();
-        else overlay.setVisibility(8);
+        if (overlay.getVisibility() == 0) {
+            if (browser.canGoBack()) browser.goBack();
+            else overlay.setVisibility(8);
+            return;
+        }
+        // اول منو یا صفحهٔ باز را ببند، بعد از برنامه خارج شو
+        ui.evaluateJavascript("(function(){var a=['tour','pop','drawer','info'];"
+                + "for(var i=0;i<a.length;i++){var e=document.getElementById(a[i]);"
+                + "if(e&&getComputedStyle(e).display!='none'){e.style.display='none';return true}}"
+                + "return false})()", closed -> {
+            if (!"true".equals(closed)) finish();
+        });
     }
 
     private void read(Intent intent) {
@@ -100,7 +119,7 @@ public class MainActivity extends Activity {
         if (!loaded) return;
         js("dl.disabled=" + (!ready || busy));
         if (ready) js("msg.textContent='آماده است.'");
-        if (shared != null) {
+        if (ready && shared != null) {
             js("setUrl(" + JSONObject.quote(shared) + ")");
             shared = null;
         }
@@ -210,15 +229,24 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String files() {
             JSONArray list = new JSONArray();
-            String[] names = folder().list();
-            if (names != null)
-                for (String n : names)
-                    if (!n.endsWith(".part")) {
-                        try {
-                            list.put(new JSONObject().put("name", n)
-                                    .put("img", thumb(new File(folder(), n))));
-                        } catch (org.json.JSONException ignored) { }
+            File[] all = folder().listFiles();
+            if (all != null) {
+                // جدیدترین‌ها اول
+                Arrays.sort(all, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                for (File f : all) {
+                    String n = f.getName();
+                    if (n.endsWith(".part") || n.endsWith(".ytdl")) continue;
+                    String key = n + ":" + f.length();
+                    String img = thumbs.get(key);
+                    if (img == null) {
+                        img = thumb(f);
+                        thumbs.put(key, img);
                     }
+                    try {
+                        list.put(new JSONObject().put("name", n).put("img", img));
+                    } catch (org.json.JSONException ignored) { }
+                }
+            }
             return list.toString();
         }
 
@@ -253,6 +281,53 @@ public class MainActivity extends Activity {
                     String text = result;
                     runOnUiThread(() -> {
                         busy = false;
+                        js("dl.disabled=false;upd.textContent=" + JSONObject.quote(text));
+                    });
+                }).start();
+            });
+        }
+
+        @JavascriptInterface
+        public void share(String url) {
+            view(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, "اینستا دانلودر\n" + url), "اشتراک‌گذاری"));
+        }
+
+        @JavascriptInterface
+        public void link(String url) {
+            view(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        }
+    }
+
+    private String thumb(File file) {
+        android.media.MediaMetadataRetriever reader = new android.media.MediaMetadataRetriever();
+        try {
+            reader.setDataSource(file.getPath());
+            android.graphics.Bitmap frame = reader.getFrameAtTime(1000000);
+            android.graphics.Bitmap small = android.media.ThumbnailUtils.extractThumbnail(frame, 160, 160);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            small.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, out);
+            return "data:image/jpeg;base64," + android.util.Base64.encodeToString(
+                    out.toByteArray(), android.util.Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        } finally {
+            try { reader.release(); } catch (Exception ignored) { }
+        }
+    }
+
+    private void view(Intent intent) {
+        runOnUiThread(() -> {
+            try {
+                startActivity(intent);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "برنامه‌ای برای باز کردن پیدا نشد", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}
+ = false;
                         js("dl.disabled=false;upd.textContent=" + JSONObject.quote(text));
                     });
                 }).start();
