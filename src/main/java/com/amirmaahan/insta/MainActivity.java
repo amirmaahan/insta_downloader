@@ -160,6 +160,108 @@ public class MainActivity extends Activity {
         js("setUrl('')");
     }
 
+    private static final String ADS = "https://parmisstore.pages.dev/";
+
+    private File adsDir() {
+        File dir = new File(getFilesDir(), "ads");
+        dir.mkdirs();
+        return dir;
+    }
+
+    private static final String ADS_API = "https://parmis-api.parmis-afg.workers.dev/products";
+    private static final java.util.regex.Pattern BAD = java.util.regex.Pattern.compile("اعتیاد");
+    private static final java.util.regex.Pattern ADULT = java.util.regex.Pattern.compile(
+            "زناشویی|لباس خواب|کاندو?م|تاخیری|تأخیری|جنسی|(^|\\s)(آلت|واژن)|وا\\.ژ|سینه|باسن|شورت|سوتین|تنگ کننده|بیکنی|نواحی خصوصی");
+
+    private synchronized void syncAds() {
+        try {
+            File temp = new File(adsDir(), "api.tmp");
+            save(ADS_API, temp);
+            JSONArray products = new JSONObject(new String(bytes(temp), "UTF-8")).getJSONArray("products");
+            temp.delete();
+            JSONArray ready = new JSONArray();
+            for (int i = 0; i < products.length(); i++) {
+                try {
+                    JSONObject p = products.getJSONObject(i);
+                    Object active = p.opt("is_active");
+                    if (Boolean.FALSE.equals(active) || Integer.valueOf(0).equals(active)) continue;
+                    String title = p.optString("name").trim();
+                    String all = title + " " + p.optString("category") + p.optString("categories");
+                    String path = imagePath(p);
+                    if (title.isEmpty() || path.isEmpty() || BAD.matcher(all).find()) continue;
+                    String address = new java.net.URL(new java.net.URL(ADS), path).toString().replace(" ", "%20");
+                    String name = "img" + Integer.toHexString(address.hashCode());
+                    File image = new File(adsDir(), name);
+                    if (!image.exists()) {
+                        File part = new File(adsDir(), name + ".tmp");
+                        save(address, part);
+                        part.renameTo(image);
+                    }
+                    ready.put(new JSONObject().put("title", title)
+                            .put("desc", p.isNull("description") ? "" : p.optString("description").trim())
+                            .put("image", name).put("adult", ADULT.matcher(all).find()));
+                    // تبلیغ‌ها منتظر پایان همهٔ دانلودها نمی‌مانند
+                    if (ready.length() == 6) publishAds(ready);
+                } catch (Exception ignored) { }
+            }
+            if (ready.length() > 0) publishAds(ready);
+        } catch (Exception ignored) {
+            // بدون انترنت، تبلیغ‌های ذخیره‌شدهٔ قبلی می‌مانند
+        }
+    }
+
+    private void publishAds(JSONArray list) throws Exception {
+        File file = new File(adsDir(), "ads.json");
+        // در اولین دانلود زود نشان داده می‌شود؛ فهرست کامل قبلی با فهرست ناقص عوض نمی‌شود
+        if (list.length() == 6 && file.exists()) return;
+        try (java.io.OutputStream out = new java.io.FileOutputStream(file)) {
+            out.write(list.toString().getBytes("UTF-8"));
+        }
+        js("window.adsReady&&adsReady()");
+    }
+
+    private static String imagePath(JSONObject p) throws org.json.JSONException {
+        for (String key : new String[]{"image_urls", "images", "image_url", "imageUrl", "image"}) {
+            Object value = p.opt(key);
+            if (value instanceof String && ((String) value).trim().startsWith("["))
+                value = new JSONArray((String) value);
+            if (value instanceof JSONArray) value = ((JSONArray) value).opt(0);
+            if (value instanceof String && !((String) value).isEmpty()) return (String) value;
+        }
+        return "";
+    }
+
+    private static void copy(java.io.InputStream in, java.io.OutputStream out) throws java.io.IOException {
+        byte[] buffer = new byte[16384];
+        int n;
+        while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+    }
+
+    private static byte[] bytes(File file) throws java.io.IOException {
+        try (java.io.InputStream in = new java.io.FileInputStream(file)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            copy(in, out);
+            return out.toByteArray();
+        }
+    }
+
+    private void save(String address, File target) throws Exception {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(address).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(20000);
+        try {
+            String type = c.getContentType();
+            if (c.getResponseCode() != 200 || (type != null && type.startsWith("text/html")))
+                throw new java.io.IOException("not found");
+            try (java.io.InputStream in = c.getInputStream();
+                 java.io.OutputStream out = new java.io.FileOutputStream(target)) {
+                copy(in, out);
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
     private void downloadApk(String id) {
         File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         dir.mkdirs();
@@ -218,6 +320,31 @@ public class MainActivity extends Activity {
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
             return "data:image/png;base64," + android.util.Base64.encodeToString(
                     out.toByteArray(), android.util.Base64.NO_WRAP);
+        }
+
+        @JavascriptInterface
+        public void adsSync() {
+            new Thread(() -> syncAds()).start();
+        }
+
+        @JavascriptInterface
+        public String ads() {
+            try {
+                return new String(bytes(new File(adsDir(), "ads.json")), "UTF-8");
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        @JavascriptInterface
+        public String adImage(String name) {
+            try {
+                File f = new File(adsDir(), new File(name).getName());
+                return "data:image/*;base64," + android.util.Base64.encodeToString(
+                        bytes(f), android.util.Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
         }
 
         @JavascriptInterface
@@ -463,3 +590,4 @@ public class MainActivity extends Activity {
         });
     }
 }
+ 
