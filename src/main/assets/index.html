@@ -62,6 +62,40 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
 </style>
 </head>
 <body>
+<style>
+@font-face{font-family:Marhey;src:url(marhey.ttf)}
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0d0820;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#splash .orb{position:absolute;width:130vw;height:130vw;border-radius:50%;animation:drift 8s ease-in-out infinite}
+#splash .logo{position:relative;width:200px;height:200px;animation:pop 1s cubic-bezier(.2,1.4,.4,1) both}
+#splash .halo{position:absolute;inset:4px;border-radius:50%;background:conic-gradient(transparent,#a855f7,#e1306c,#f77737,transparent 85%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spin 2.4s linear infinite}
+#splash .glass{position:absolute;inset:30px;border-radius:40px;background:#ffffff1f;border:1px solid #fff6;box-shadow:0 24px 60px #0008;display:flex;align-items:center;justify-content:center}
+#splash img{width:108px;height:108px;border-radius:26px}
+#splash h1{position:relative;margin:36px 0 6px;font-size:36px;text-shadow:0 6px 24px #000a;animation:rise .8s .4s both}
+#splash p{position:relative;margin:0;color:#e6d9ee;animation:rise .8s .65s both}
+#splash .line{position:absolute;bottom:110px;width:180px;height:4px;border-radius:4px;background:#fff3}
+#splash .line i{display:block;height:4px;border-radius:4px;background:linear-gradient(90deg,#f77737,#e1306c,#a855f7);box-shadow:0 0 14px #e1306c;animation:fill 2.2s ease-in-out both}
+#splash .dev{position:absolute;bottom:48px;font-family:Marhey,sans-serif;font-size:18px;color:#eadcf2}
+@keyframes drift{50%{transform:translate(30px,40px) scale(1.15)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes fill{from{width:0}to{width:100%}}
+</style>
+<div id="splash">
+<div class="orb" style="top:-45vw;left:-45vw;background:radial-gradient(circle,#8b2fd0,transparent 68%)"></div>
+<div class="orb" style="top:25vh;left:5vw;background:radial-gradient(circle,#e1306c99,transparent 68%)"></div>
+<div class="orb" style="bottom:-45vw;left:-35vw;background:radial-gradient(circle,#f7773788,transparent 68%)"></div>
+<div class="logo"><div class="halo"></div><div class="glass"></div></div>
+<h1>اینستا دانلودر</h1><p>ویدیو و صدا، ساده و سریع</p>
+<div class="line"><i></i></div>
+<div class="dev">توسعه‌دهنده : امیر احمدی</div>
+</div>
+<script>
+(function(){
+  const s=document.getElementById('splash');
+  if(window.App&&App.icon){ const i=new Image(); i.src=App.icon(); s.querySelector('.glass').append(i); }
+  setTimeout(()=>{ s.style.opacity=0; setTimeout(()=>s.remove(),500); },2400);
+})();
+</script>
 <header><button id="menu" onclick="drawer(true)" aria-label="منو"><svg viewBox="0 0 24 24" width="28" height="28" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>اینستا دانلودر</h1>پیوند ویدیوی یک پست یا ریلز را جای‌گذاری کنید تا در گوشی ذخیره شود.</header>
 
 <section id="s0" class="on">
@@ -758,21 +792,7 @@ body>header h1,body.plain>header h1,#info>header h1{display:block;font-size:22px
   const button=(text,act)=>{ const b=document.createElement('button'); b.className='b light'; b.textContent=text; b.onclick=act; return b; };
   dl.after(button('دانلود فقط صدا',()=>App.audio(url.value)));
   document.getElementById('s3').append(button('ورود به حساب Instagram',()=>tab(1)),button('خروج از حساب',()=>App.logout()));
-  const hist=document.createElement('div'); hist.className='card'; hist.style.marginTop='0';
-  files.after(hist);
   window.thumb=(name,src)=>files.querySelectorAll('img').forEach(i=>{ if(i.dataset.n===name&&src) i.src=src; });
-  function history(){
-    hist.textContent='';
-    const h=document.createElement('h3'); h.textContent='تاریخچه'; hist.append(h);
-    JSON.parse(App.history()).forEach(x=>{
-      const row=document.createElement('div'); row.className='row';
-      const t=document.createElement('span'); t.textContent=(x.audio?'🎵 ':'🎬 ')+x.url;
-      const s=document.createElement('small'); s.textContent=x.status;
-      row.append(t,s); row.onclick=()=>{ tab(0); setUrl(x.url); }; hist.append(row);
-    });
-  }
-  const oldTab=tab;
-  tab=function(n){ oldTab(n); if(n==2&&window.App) history(); };
   let was=false;
   window.svc=(running,p,message,waiting)=>{
     bar.value=p; bar.style.display=running?'block':'none';
@@ -784,13 +804,11 @@ body>header h1,body.plain>header h1,#info>header h1{display:block;font-size:22px
 })();
 </script>
 <style>
-body>header,body.plain>header,#info>header{min-height:210px}
 #msg{margin-top:12px}
 .appicon{display:block;width:96px;height:96px;margin:0 auto 14px;border-radius:24px;border:3px solid #fff9;
   box-shadow:0 14px 24px #0006,0 4px 8px #0004;filter:saturate(1.1)}
-#hicon{display:none}
-body.home>header #hicon{display:block}
-body.home>header h1{display:none!important}
+#drawer .top{min-height:230px;display:flex;align-items:center;justify-content:center;padding:36px 16px}
+#drawer .top .appicon{width:112px;height:112px;margin:0;border-radius:28px}
 html,body,#drawer,#drawer aside{touch-action:pan-y}
 #drawer{background:#0000;transition:background-color .3s ease}
 #drawer aside{transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.8,.3,1);will-change:transform}
@@ -800,12 +818,9 @@ html,body,#drawer,#drawer aside{touch-action:pan-y}
 (function(){
   if(window.App&&App.icon){
     const src=App.icon();
-    const make=id=>{ const i=new Image(); i.src=src; i.className='appicon'; i.alt='اینستا دانلودر'; if(id) i.id=id; return i; };
-    document.querySelector('body>header h1').before(make('hicon'));
+    const make=()=>{ const i=new Image(); i.src=src; i.className='appicon'; i.alt='اینستا دانلودر'; return i; };
+    document.querySelector('#drawer .top').replaceChildren(make());
     document.getElementById('about').prepend(make());
-    document.body.classList.add('home');
-    const oldTab=tab;
-    tab=function(n){ oldTab(n); document.body.classList.toggle('home',n==0); };
   }
 })();
 </script>
@@ -829,7 +844,7 @@ html,body,#drawer,#drawer aside{touch-action:pan-y}
   // منو همراه انگشت حرکت می‌کند
   document.addEventListener('touchstart',e=>{
     const t=e.touches[0];
-    const blocked=e.touches.length>1||e.target.closest('input,textarea,#flt,#tour,#pop')||(!opened&&getComputedStyle(info).display!=='none');
+    const blocked=e.touches.length>1||e.target.closest('input,textarea,#flt,#tour,#pop,#hpop,#splash')||(!opened&&getComputedStyle(info).display!=='none');
     start=blocked?null:{x:t.clientX,y:t.clientY,base:opened?1:0,drag:false,lx:t.clientX,lt:e.timeStamp,v:0,p:opened?1:0};
   },{passive:true});
   document.addEventListener('touchmove',e=>{
@@ -867,6 +882,85 @@ html,body,#drawer,#drawer aside{touch-action:pan-y}
   };
 })();
 </script>
+<style>
+#s0 .card .b{position:relative}
+#s0 .card .b>svg{position:absolute;right:22px;top:50%;transform:translateY(-50%)}
+</style>
+<script>
+dl.nextElementSibling.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>');
+</script>
+<style>
+#hbtn{display:none;position:absolute;top:16px;left:14px;width:44px;height:44px;border:0;border-radius:14px;background:#fff;color:#c2185b;align-items:center;justify-content:center;box-shadow:0 4px 12px #0004}
+body.saved #hbtn{display:flex}
+.dark #hbtn{background:#201c24;color:#ff7aa8}
+#hlist .row{cursor:pointer}#hlist small{display:block;color:#999}
+.row .act{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:14px;background:#fce4ec;color:#c2185b;box-shadow:0 2px 6px #0002}
+.row .act.play{background:linear-gradient(135deg,#833ab4,#e1306c);color:#fff}
+.row .act.del{background:#fdeaea;color:#d32f2f}
+.dark .row .act:not(.play){background:#35202d}
+.mus{flex:none;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#833ab4,#f77737)}
+</style>
+<div id="hpop" class="sheet"><div><h3>تاریخچه</h3><div id="hlist"></div><button class="b light">بستن</button></div></div>
+<script>
+(function(){
+  [['پیوند کپی شد ✓','لینک کاپي شو ✓'],['هنوز تاریخچه‌ای نیست.','تر اوسه تاریخچه نشته.']].forEach(x=>ps.set(x[0],x[1]));
+  const ic=(d,s=20)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+  const sheet=document.getElementById('hpop'), list=document.getElementById('hlist');
+  const close=()=>sheet.style.display='none';
+  sheet.onclick=e=>{ if(e.target===sheet) close(); };
+  sheet.querySelector('.b').onclick=close;
+  const open=()=>{
+    list.textContent='';
+    const items=JSON.parse(App.history());
+    if(!items.length) list.textContent='هنوز تاریخچه‌ای نیست.';
+    items.forEach(x=>{
+      const row=document.createElement('div'); row.className='row';
+      const t=document.createElement('span'); t.textContent=x.url; t.dir='ltr';
+      const s=document.createElement('small'); s.textContent=x.status; t.append(s);
+      row.append(t);
+      row.insertAdjacentHTML('beforeend',ic('M9 9h11v11H9zM5 15H4V4h11v1'));
+      row.onclick=()=>{ App.copy(x.url); s.textContent='پیوند کپی شد ✓'; };
+      list.append(row);
+    });
+    sheet.style.display='flex';
+  };
+  const btn=document.createElement('button'); btn.id='hbtn'; btn.setAttribute('aria-label','تاریخچه');
+  btn.innerHTML=ic('M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2',24); btn.onclick=open;
+  document.querySelector('body>header').append(btn);
+  const looks=[['play','M8 5l11 7-11 7z'],['share','M18 8a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4'],['del','M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6']];
+  const oldTab=tab;
+  tab=function(n){
+    close(); oldTab(n);
+    document.body.classList.toggle('saved',n==2);
+    if(n!=2) return;
+    files.querySelectorAll('.row').forEach(row=>{
+      row.querySelectorAll('button').forEach((b,i)=>{ b.className='act '+looks[i][0]; b.innerHTML=ic(looks[i][1]); });
+      const img=row.querySelector('img');
+      if(img&&img.dataset.n.includes('_audio.')){
+        const m=document.createElement('div'); m.className='mus';
+        m.innerHTML=ic('M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',30);
+        img.replaceWith(m);
+      }
+    });
+  };
+  const oldBack=window.goBack;
+  window.goBack=()=>{ if(sheet.style.display==='flex'){ close(); return true; } return oldBack(); };
+})();
+</script>
+<script>
+(function(){
+  [['پاک کردن تاریخچه','تاریخچه پاکه کړئ'],['برای تأیید دوباره بزنید','د تایید لپاره بیا ووهئ']].forEach(x=>ps.set(x[0],x[1]));
+  const list=document.getElementById('hlist'), clear=document.createElement('button');
+  clear.className='b light'; clear.style.color='#d32f2f';
+  let sure=false, timer;
+  const reset=()=>{ sure=false; clearTimeout(timer); clear.textContent='پاک کردن تاریخچه'; };
+  clear.onclick=()=>{
+    if(!sure){ sure=true; clear.textContent='برای تأیید دوباره بزنید'; timer=setTimeout(reset,3000); return; }
+    App.clearHistory(); reset(); list.textContent='هنوز تاریخچه‌ای نیست.';
+  };
+  reset(); list.after(clear);
+  document.getElementById('hbtn').addEventListener('click',reset);
+})();
+</script>
 </body>
 </html>
- 
