@@ -16,4 +16,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: insta-downloader-apk
-          path: build/outputs/apk/debug/*.apk
+          path: build/outputs/apk/debug/*arm64*.apk
+                          
