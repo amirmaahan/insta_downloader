@@ -17,4 +17,3 @@ jobs:
         with:
           name: insta-downloader-apk
           path: build/outputs/apk/debug/*arm64*.apk
-                          
