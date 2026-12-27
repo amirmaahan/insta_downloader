@@ -12,7 +12,6 @@ import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
-import com.yausername.ffmpeg.FFmpeg;
 import com.yausername.youtubedl_android.YoutubeDL;
 import com.yausername.youtubedl_android.YoutubeDLRequest;
 import java.io.File;
@@ -74,7 +73,6 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             try {
                 YoutubeDL.getInstance().init(getApplicationContext());
-                FFmpeg.getInstance().init(getApplicationContext());
                 try {
                     YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(),
                             YoutubeDL.UpdateChannel._STABLE);
@@ -105,7 +103,7 @@ public class MainActivity extends Activity {
                 dir.mkdirs();
                 YoutubeDLRequest request = new YoutubeDLRequest(url);
                 request.addOption("-o", dir.getAbsolutePath() + "/%(id)s.%(ext)s");
-                request.addOption("--merge-output-format", "mp4");
+                request.addOption("-f", "b[ext=mp4]/b");
                 request.addOption("--no-mtime");
                 YoutubeDL.getInstance().execute(request, "download", (progress, eta, line) -> {
                     runOnUiThread(() -> bar.setProgress(Math.max(0, progress.intValue())));
