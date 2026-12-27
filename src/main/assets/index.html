@@ -69,7 +69,6 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
     <div class="field"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M10 7H7a5 5 0 000 10h3M14 7h3a5 5 0 010 10h-3M8 12h8"/></svg><input id="url" oninput="setUrl(this.value)" placeholder="پیوند Instagram"><button id="clr" onclick="setUrl('')" aria-label="پاک کردن" style="display:none;border:0;background:none;color:inherit;font-size:20px;padding:8px">✕</button></div>
     <button class="b light" onclick="App.paste()">جای‌گذاری پیوند <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M9 5H6v16h12V5h-3M9 3h6v4H9z"/></svg></button>
     <button class="b" id="dl" onclick="App.download(url.value)" disabled>دانلود <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M12 3v12m-5-5l5 5 5-5M4 16v4h16v-4"/></svg></button>
-    <div id="pv"></div>
     <progress id="bar" max="100" value="0"></progress>
     <div id="msg">در حال آماده‌سازی…</div>
   </div>
@@ -79,7 +78,7 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
   </div>
 </section>
 
-<section id="s1"><div class="card"><p>ریلز را باز کنید و دکمهٔ دانلود پایین صفحه را بزنید.</p><button class="b" onclick="App.browse()">باز کردن Instagram</button></div></section>
+<section id="s1"><div class="card"><p>ریلز را باز کنید و دکمهٔ دانلود پایین صفحه را بزنید.</p><button class="b" onclick="tab(1)">باز کردن Instagram</button></div></section>
 <section id="s2"><div class="card" id="files"></div></section>
 <section id="s3"><div class="card">
 <h3>زبان</h3><div class="tabs"><button class="b lang" data-l="fa" onclick="setLang('fa')">دری</button><button class="b lang light" data-l="ps" onclick="setLang('ps')">پښتو</button></div>
@@ -87,7 +86,7 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
 <h3>محل ذخیره</h3><p dir="ltr">Download/InstaDownloader</p>
 <h3>موتور دانلود</h3><button class="b" onclick="upd.textContent='در حال به‌روزرسانی…';App.update()">به‌روزرسانی موتور دانلود</button><div id="upd"></div>
 <h3>ظاهر</h3><button class="b light" onclick="dark(!document.body.classList.contains('dark'))">حالت تاریک / روشن</button>
-<h3>برنامه</h3><button class="b light" onclick="App.share('https://amirapps.pages.dev/instadownloder.apk')">اشتراک‌گذاری برنامه</button>
+<h3>برنامه</h3><button class="b light" onclick="App.share('https://myappkhana.com/fa/app/instadownloder')">اشتراک‌گذاری برنامه</button>
 <button class="b light" onclick="App.link('https://instadownloder.pages.dev/')">بررسی نسخهٔ جدید</button>
 <p>نسخه ۱</p></div></section>
 <section id="s4"><div class="card" id="apps"></div></section>
@@ -105,6 +104,7 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
 <button onclick="page('contact')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H9l-5 4z"/></svg><span>ارتباط با ما</span></button>
 <button onclick="page('about')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v6M12 7v.1M3 12a9 9 0 1018 0 9 9 0 10-18 0"/></svg><span>درباره برنامه</span></button>
 <button onclick="page('feed')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span>ارسال بازخورد/نظر</span></button>
+<button onclick="drawer(false);App.share('https://myappkhana.com/fa/app/instadownloder')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg><span>اشتراک‌گذاری برنامه</span></button>
 </aside></div>
 
 <div id="info">
@@ -114,7 +114,7 @@ body.dark,.dark #info,.dark aside{background:#121014;color:#eee}
 <button class="b" style="background:#25d366" onclick="App.link('https://wa.me/93790811319')"></button>
 <button class="b" style="background:#229ed9" onclick="App.link('https://t.me/+93790811319')"></button>
 <button class="b" style="background:#f77737" onclick="App.link('sms:+93790811319')"></button></div>
-<div id="about"><p>اینستا دانلودر ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می‌کند. امکانات: پیش‌نمایش ویدیو، مرورگر داخلی و فهرست ذخیره‌شده‌ها. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.</p><p><b>توسعه‌دهنده و برنامه‌نویس: امیر احمدی</b></p></div>
+<div id="about"><p>اینستا دانلودر ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می‌کند. امکانات: مرورگر داخلی و فهرست ذخیره‌شده‌ها. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.</p><p><b>توسعه‌دهنده و برنامه‌نویس: امیر احمدی</b></p></div>
 <div id="feed"><textarea id="note" rows="4" placeholder="نظر خود را بنویسید"></textarea><button class="b" onclick="if(note.value.trim())App.link('https://wa.me/93790811319?text='+encodeURIComponent(note.value))">ارسال در واتساپ</button></div>
 <button class="b light" onclick="info.style.display='none'">بستن</button>
 </div></div>
@@ -146,7 +146,7 @@ const icons=[
 document.querySelectorAll('#contact .b').forEach((b,i)=>{
   b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" style="vertical-align:middle">'+icons[i][1]+'</svg> '+icons[i][0];
 });
-const steps=[[0,'۱. در اینستاگرام پیوند ریلز یا پست را کپی کنید.'],[0,'۲. «جای‌گذاری پیوند» را بزنید و منتظر پیش‌نمایش بمانید.'],[0,'۳. دکمهٔ «دانلود» را بزنید.'],[1,'۴. یا از مرورگر داخلی ریلز را باز و دانلود کنید.'],[2,'۵. ویدیوها در «ذخیره‌شده‌ها» دیده می‌شوند.']];
+const steps=[[0,'۱. در اینستاگرام پیوند ریلز یا پست را کپی کنید.'],[0,'۲. «جای‌گذاری پیوند» را بزنید.'],[0,'۳. دکمهٔ «دانلود» را بزنید.'],[1,'۴. یا از مرورگر داخلی ریلز را باز و دانلود کنید.'],[2,'۵. ویدیوها در «ذخیره‌شده‌ها» دیده می‌شوند.']];
 let step=0, current_lang='fa';
 function tour(n){
   const box=document.getElementById('tour'); step=n;
@@ -177,8 +177,6 @@ const ps=new Map([
 ['ذخیره شد ✓','خوندي شو ✓'],
 ['کمی صبر کنید.','لږ صبر وکړئ.'],
 ['لینک درست اینستاگرام را وارد کنید.','د انسټاګرام سم لینک ولیکئ.'],
-['در حال آوردن پیش\u200cنمایش…','مخکتنه راوړل کېږي…'],
-['پیش\u200cنمایش پیدا نشد.','مخکتنه ونه موندل شوه.'],
 ['گزینه ۱:','لومړۍ لاره:'],
 ['در اینستاگرام «اشتراک\u200cگذاری» و سپس «اینستا دانلودر» را بزنید.','په انسټاګرام کې «شریکول» او بیا «انسټا ډاونلوډر» ووهئ.'],
 ['گزینه ۲:','دوهمه لاره:'],
@@ -209,10 +207,10 @@ const ps=new Map([
 ['پیامک','ایس ایم ایس'],
 ['ارسال در واتساپ','په واټساپ یې ولیږئ'],
 ['نظر خود را بنویسید','خپل نظر ولیکئ'],
-['اینستا دانلودر ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می\u200cکند. امکانات: پیش\u200cنمایش ویدیو، مرورگر داخلی و فهرست ذخیره\u200cشده\u200cها. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.','انسټا ډاونلوډر د پوسټ او ریلز عامې ویډیوګانې په موبایل کې خوندي کوي. ځانګړنې: د ویډیو مخکتنه، دننی براوزر او د خوندي شویو لړلیک. یوازې خپل یا اجازه لرونکي مواد ډاونلوډ کړئ. دا اپ له Instagram سره تړاو نه لري.'],
+['اینستا دانلودر ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می\u200cکند. امکانات: مرورگر داخلی و فهرست ذخیره\u200cشده\u200cها. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.','انسټا ډاونلوډر د پوسټ او ریلز عامې ویډیوګانې په موبایل کې خوندي کوي. ځانګړنې: دننی براوزر او د خوندي شویو لړلیک. یوازې خپل یا اجازه لرونکي مواد ډاونلوډ کړئ. دا اپ له Instagram سره تړاو نه لري.'],
 ['توسعه\u200cدهنده و برنامه\u200cنویس: امیر احمدی','جوړوونکی او پروګرامر: امیر احمدي'],
 ['۱. در اینستاگرام پیوند ریلز یا پست را کپی کنید.','۱. په انسټاګرام کې د ریلز یا پوسټ لینک کاپي کړئ.'],
-['۲. «جای\u200cگذاری پیوند» را بزنید و منتظر پیش\u200cنمایش بمانید.','۲. «لینک پېسټ کړئ» ووهئ او مخکتنې ته انتظار وباسئ.'],
+['۲. «جای\u200cگذاری پیوند» را بزنید.','۲. «لینک پېسټ کړئ» ووهئ.'],
 ['۳. دکمهٔ «دانلود» را بزنید.','۳. د «ډاونلوډ» تڼۍ ووهئ.'],
 ['۴. یا از مرورگر داخلی ریلز را باز و دانلود کنید.','۴. یا په دننني براوزر کې ریلز پرانیزئ او ډاونلوډ یې کړئ.'],
 ['۵. ویدیوها در «ذخیره\u200cشده\u200cها» دیده می\u200cشوند.','۵. ویډیوګانې په «خوندي شوي» کې ښکاري.'],
@@ -294,12 +292,11 @@ function showPart(n){
   t0.className=n?'b light':'b'; t1.className=n?'b':'b light';
   body.textContent='';
   const p=document.createElement('p');
-  p.textContent=n?'فایل APK در مرورگر گوشی دانلود می‌شود.':current.short;
+  p.textContent=n?'فایل APK در پوشهٔ Downloads ذخیره می‌شود.':current.short;
   body.append(p);
-  if(n) add(body,'دانلود '+current.name,()=>App.link('https://amirapps.pages.dev/'+current.file+'.apk'));
+  if(n) add(body,'دانلود '+current.name,()=>{ pop.style.display='none'; appStart(current.file,current.name); });
   else current.info.forEach(x=>{ const d=document.createElement('div'); d.textContent='✓ '+x; body.append(d); });
 }
-let last='', timer;
 let badLink=false;
 function setUrl(u){
   const pasted=url.value!==u;
@@ -308,24 +305,11 @@ function setUrl(u){
   clr.style.display=u?'block':'none';
   const ok=/^https:\/\/(www\.)?instagram\.com\//.test(u);
   if(!ok){
-    clearTimeout(timer); last=''; pv.textContent='';
     if(u && pasted){ badLink=true; msg.textContent='لینک درست اینستاگرام را وارد کنید.'; }
     else if(!u && badLink){ badLink=false; msg.textContent=dl.disabled?'':'آماده است.'; }
     return;
   }
   if(badLink){ badLink=false; msg.textContent=dl.disabled?'':'آماده است.'; }
-  if(u===last || !window.App) return;
-  clearTimeout(timer);
-  timer=setTimeout(()=>{ pv.textContent='در حال آوردن پیش‌نمایش…'; App.preview(u); },600);
-}
-function showPreview(link,img,title){
-  if(url.value.trim()!==link) return;
-  pv.textContent='';
-  if(!img){ last=''; pv.textContent='پیش‌نمایش پیدا نشد.'; return; }
-  last=link;
-  const i=new Image(); i.src=img; i.style.cssText='max-width:100%;max-height:260px;border-radius:14px;margin-top:12px';
-  const t=document.createElement('div'); t.textContent=title;
-  pv.append(i,t);
 }
 // برنامه‌های دیگر خودتان را اینجا بنویسید
 const myApps = [
@@ -371,7 +355,7 @@ function tab(n){
     if(!list.length) files.textContent='هنوز ویدیویی ذخیره نشده است.';
     list.forEach(f=>{
       const row=document.createElement('div'); row.className='row';
-      const img=document.createElement('img'); if(f.img) img.src=f.img;
+      const img=document.createElement('img'); if(f.img) img.src=f.img; img.dataset.n=f.name;
       const t=document.createElement('span'); t.textContent=f.name;
       const b=document.createElement('button'); b.textContent='▶️';
       row.append(img,t,b);
@@ -441,7 +425,7 @@ body.dark.plain{background:#121014}
    row('M3 6h6l2 2h10v11H3z','محل ذخیره','Download/InstaDownloader','tab(2)')+
    '</div><h2 class="gh">بیشتر</h2><div class="grp">'+
    row('M20 11a8 8 0 10-2 6M20 4v7h-7','موتور دانلود','به‌روزرسانی',"upd.textContent='در حال به‌روزرسانی…';App.update()")+
-   row('M12 15V3M7 8l5-5 5 5M4 14v6h16v-6','اشتراک‌گذاری برنامه','برای دوستان بفرستید',"App.share('https://amirapps.pages.dev/instadownloder.apk')")+
+   row('M12 15V3M7 8l5-5 5 5M4 14v6h16v-6','اشتراک‌گذاری برنامه','برای دوستان بفرستید',"App.share('https://myappkhana.com/fa/app/instadownloder')")+
    row('M12 3v12M7 10l5 5 5-5M4 20h16','نسخهٔ جدید','نسخهٔ فعلی: ۱',"App.link('https://instadownloder.pages.dev/')")+
    '</div><div id="upd"></div>';
 
@@ -476,7 +460,7 @@ body.dark.plain{background:#121014}
   [['هر وقت خواستید پیام بدهید','هر وخت مو چې خوښه وه پیغام راولیږئ'],['نسخهٔ ۱','نسخه ۱'],
    ['نظر شما برای ما مهم است','ستاسو نظر موږ ته مهم دی'],
    ['ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می\u200cکند. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.','د پوسټ او ریلز عامې ویډیوګانې په موبایل کې خوندي کوي. یوازې خپل یا اجازه لرونکي مواد ډاونلوډ کړئ. دا اپ له Instagram سره تړاو نه لري.'],
-   ['✓ پیش\u200cنمایش ویدیو','✓ د ویډیو مخکتنه'],['✓ مرورگر داخلی','✓ دننی براوزر'],['✓ فهرست ذخیره\u200cشده\u200cها','✓ د خوندي شویو لړلیک'],
+   ['✓ مرورگر داخلی','✓ دننی براوزر'],['✓ فهرست ذخیره\u200cشده\u200cها','✓ د خوندي شویو لړلیک'],
    ['توسعه\u200cدهنده و برنامه\u200cنویس','جوړوونکی او پروګرامر'],['امیر احمدی','امیر احمدي'],
    ['پیشنهاد','وړاندیز'],['مشکل','ستونزه'],['تشکر','مننه']].forEach(x=>ps.set(x[0],x[1]));
   const $=id=>document.getElementById(id);
@@ -496,7 +480,7 @@ body.dark.plain{background:#121014}
   $('contact').querySelectorAll('img').forEach((m,i)=>{ const f=()=>{ m.outerHTML=[phone,plane][i]; }; m.onerror=f; if(m.complete&&!m.naturalWidth) f(); });
 
   $('about').innerHTML='<div class="bx">ویدیوهای عمومی پست و ریلز را در گوشی ذخیره می‌کند. فقط محتوای خودتان یا دارای اجازه را دانلود کنید. این برنامه وابسته به Instagram نیست.</div>'+
-    '<div class="bx"><div>✓ پیش‌نمایش ویدیو</div><div>✓ مرورگر داخلی</div><div>✓ فهرست ذخیره‌شده‌ها</div></div>'+
+    '<div class="bx"><div>✓ مرورگر داخلی</div><div>✓ فهرست ذخیره‌شده‌ها</div></div>'+
     '<div class="bx"><div>توسعه‌دهنده و برنامه‌نویس</div><b>امیر احمدی</b></div>';
 
   let kind='';
@@ -604,5 +588,285 @@ body>header h1,body.plain>header h1,#info>header h1{display:block;font-size:22px
   document.getElementById('sback').onclick=()=>goBack();
 })();
 </script>
+<!-- حلقهٔ انتظار دانلود -->
+<style>
+#bar{display:none!important}
+#load{display:none;position:relative;width:110px;height:110px;margin:20px auto 72px}
+#stop{position:absolute;top:122px;left:0;right:0;padding:8px;border-radius:10px;border:1px solid #e1306c;background:none;color:#e1306c;font-size:15px}
+#load .ring{position:absolute;inset:0;border-radius:50%;border:9px solid rgba(128,128,128,.2);border-top-color:#e1306c;border-right-color:#833ab4;animation:spin 1s linear infinite}
+#pct{display:block;text-align:center;line-height:110px;font-size:22px;font-weight:bold;color:#e1306c}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<script>
+(function(){
+  const box=document.createElement('div'); box.id='load';
+  box.innerHTML='<div class="ring"></div><span id="pct"></span>';
+  const stop=document.createElement('button'); stop.id='stop';
+  stop.onclick=()=>{ stop.disabled=true; App.cancel(); };
+  box.append(stop);
+  bar.after(box);
+  const draw=()=>{
+    const on=bar.style.display==='block';
+    box.style.display=on?'block':'none';
+    if(!on) stop.disabled=false;
+    stop.textContent=current_lang==='ps'?'لغوه':'لغو';
+    const v=Math.round(bar.value);
+    box.querySelector('#pct').textContent=v>0?v+'٪':'↓';
+  };
+  new MutationObserver(draw).observe(bar,{attributes:true,attributeFilter:['style','value']});
+})();
+</script>
+<!-- راهنمای اولیهٔ متحرک -->
+<style>
+#demo{position:relative;width:230px;max-width:100%;height:370px;margin:6px auto;border:6px solid #111;border-radius:30px;overflow:hidden;background:#000;color:#fff;font-size:12px;line-height:1.6}
+#demo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#demo>div{position:absolute}
+.reel{inset:0;background:linear-gradient(160deg,#2b5876,#4e4376 55%,#1d1b2f)}
+.play{top:42%;left:96px;opacity:.7}
+.side{right:8px;bottom:56px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.who{left:10px;bottom:14px;display:flex;gap:6px;align-items:center}
+.who i{width:26px;height:26px;border-radius:50%;background:#ccc}
+.sheet2{left:0;right:0;bottom:0;background:#262626;border-radius:16px 16px 0 0;padding:12px;animation:up .4s}
+.row2{display:flex;justify-content:space-around;margin-top:12px;text-align:center}
+.row2 span{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px}
+.row2 b{width:42px;height:42px;border-radius:50%;background:#444;display:flex;align-items:center;justify-content:center}
+.appv{inset:0;background:#faf8fb;color:#222;text-align:center}
+.appv header{background:linear-gradient(135deg,#833ab4,#e1306c,#f77737);color:#fff;padding:14px;font-size:14px}
+.fld{margin:16px 12px 8px;border:1px solid #bbb;border-radius:10px;padding:8px;height:36px;font-size:11px;white-space:nowrap;overflow:hidden}
+.bt{margin:8px 12px;border-radius:10px;padding:9px;background:#eee}
+.bt.go{background:#e1306c;color:#fff}
+#demo .o{width:90px;height:90px;margin:30px auto 8px;border-radius:50%;border:8px solid #0001;border-top-color:#e1306c;border-right-color:#833ab4;animation:spin 1s linear infinite}
+#demo .hit{position:relative}
+.hit::after{content:'';position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff8;border:2px solid #f77737;box-sizing:border-box;animation:tap 1.1s infinite}
+@keyframes tap{0%{transform:scale(1.7);opacity:0}50%{opacity:1}100%{transform:scale(.7);opacity:.3}}
+@keyframes up{from{transform:translateY(100%)}}
+</style>
+<script>
+(function(){
+  const T={
+    fa:['۱. در اینستاگرام، زیر ویدیو دکمهٔ اشتراک‌گذاری را بزنید.','۲. «کپی پیوند» را بزنید.','۳. به این برنامه بیایید و «جای‌گذاری پیوند» را بزنید.','۴. دکمهٔ «دانلود» را بزنید.','۵. منتظر بمانید تا دانلود تمام شود.','۶. ویدیو در «ذخیره‌شده‌ها» است. از اینجا پخش، ارسال یا حذف کنید.'],
+    ps:['۱. په انسټاګرام کې تر ویډیو لاندې د شریکولو تڼۍ ووهئ.','۲. «لینک کاپي کړئ» ووهئ.','۳. دې اپ ته راشئ او «لینک پېسټ کړئ» ووهئ.','۴. «ډاونلوډ» ووهئ.','۵. تر پای ته رسېدو پورې انتظار وکړئ.','۶. ویډیو په خوندي شویو کې ده. له دې ځایه یې وګورئ، ولېږئ یا ړنګه کړئ.']
+  };
+  const box=document.getElementById('tour'), card=box.firstElementChild;
+  card.innerHTML='<div id="demo" dir="rtl"></div><h3 id="tt"></h3><button class="b" id="nx"></button><button class="b light" id="sk"></button>';
+  const q=id=>document.getElementById(id);
+  let timer;
+  const i=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+  const heart=i('M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z');
+  const comment=i('M21 12a9 9 0 01-13 8l-5 1 1.5-4.500A9 9 0 1121 12z');
+  const send=i('M22 3L2 10l8 3 3 8zM10 13l5-4');
+  const chain=i('M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1');
+  const more=i('M5 12h.01M12 12h.01M19 12h.01');
+  const reel=hit=>'<div class="reel"></div><div class="play">'+i('M7 4l13 8-13 8z')+'</div><div class="who"><i></i><span dir="ltr">user_video</span></div><div class="side">'+heart+comment+'<span class="'+hit+'">'+send+'</span>'+more+'</div>';
+  const link='instagram.com/reel/C8xAbc';
+  function screen(n,ps){
+    const paste=ps?'لینک پېسټ کړئ':'جای‌گذاری پیوند', dlt=ps?'ډاونلوډ':'دانلود';
+    if(n===0) return reel('hit');
+    if(n===1){
+      const item=(ic,t,c='')=>'<span><b class="'+c+'">'+ic+'</b>'+t+'</span>';
+      return reel('')+'<div class="sheet2"><div class="row2">'+item(send,ps?'لېږل':'ارسال')+item(chain,ps?'لینک کاپي':'کپی پیوند','hit')+item(more,ps?'نور':'بیشتر')+'</div></div>';
+    }
+    const head='<header>'+(ps?'انسټا ډاونلوډر':'اینستا دانلودر')+'</header>';
+    const body=n<4?'<div class="fld" dir="ltr" id="lk">'+(n===3?link:'')+'</div><div class="bt '+(n===2?'hit':'')+'">'+paste+'</div><div class="bt go '+(n===3?'hit':'')+'">'+dlt+'</div>':'<div class="o"></div><b id="dp">۰٪</b>';
+    return '<div class="appv">'+head+body+'</div>';
+  }
+  window.tour=function(n){
+    clearTimeout(timer); clearInterval(timer); step=n;
+    const ps=current_lang==='ps';
+    if(n>=6){
+      box.style.display='none';
+      try{ localStorage.setItem('seenTour','1'); }catch(e){}
+      tab(0); return;
+    }
+    drawer(false); tab(n===5&&window.App?2:0);
+    q('demo').style.display=n===5?'none':'block';
+    if(n<5) q('demo').innerHTML=screen(n,ps);
+    q('tt').textContent=T[ps?'ps':'fa'][n];
+    q('nx').textContent=n===5?(ps?'پوه شوم':'فهمیدم'):(ps?'بل':'بعدی');
+    q('sk').textContent=ps?'بندول':'بستن';
+    box.style.display='flex';
+    if(n===2) timer=setTimeout(()=>{ const l=q('lk'); if(l) l.textContent=link; },1200);
+    if(n===4){
+      let v=0;
+      timer=setInterval(()=>{
+        v+=5; const d=q('dp');
+        if(d) d.textContent=v<100?v.toLocaleString('fa-IR')+'٪':(ps?'خوندي شو ✓':'ذخیره شد ✓');
+        if(v>=100) clearInterval(timer);
+      },150);
+    }
+  };
+  q('nx').onclick=()=>tour(step+1);
+  q('sk').onclick=()=>tour(9);
+  let seen=false; try{ seen=!!localStorage.getItem('seenTour'); localStorage.setItem('seenTour','1'); }catch(e){}
+  if(!seen) setTimeout(()=>tour(0),600);
+})();
+</script>
+<!-- نوار شناور دانلود برنامه‌ها -->
+<style>
+#flt{display:none;position:fixed;left:12px;right:12px;bottom:90px;z-index:20;background:#201c24;color:#fff;border-radius:16px;padding:12px;font-size:13px;box-shadow:0 6px 20px #0006;touch-action:none;direction:rtl}
+#flt .tr{height:8px;border-radius:4px;background:#fff3;margin:8px 0;overflow:hidden}
+#flt .fl{height:8px;width:0;background:#e1306c}
+#flt button{border:1px solid #e1306c;background:none;color:#fff;border-radius:10px;padding:6px 16px;margin-left:8px}
+</style>
+<div id="flt"><b id="fn"></b><div class="tr"><div class="fl" id="ff"></div></div><div id="fi"></div><div id="fs"></div><button id="fc"></button><button id="fo"></button></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), box=$('flt');
+  const tx=(fa,ps)=>current_lang==='ps'?ps:fa;
+  const mb=b=>(b/1048576).toFixed(1)+' MB';
+  let running=false;
+  window.appStart=(file,name)=>{
+    if(!running){
+      running=true; $('fn').textContent=name; $('ff').style.width='0';
+      $('fi').textContent=tx('در حال اتصال…','نښلول کېږي…');
+      $('fs').textContent=tx('در پوشهٔ Downloads ذخیره می‌شود.','د Downloads په فولډر کې خوندي کېږي.');
+      $('fc').textContent=tx('لغو','لغوه'); $('fo').style.display='none';
+    }
+    box.style.display='block'; App.appDownload(file);
+  };
+  window.appProg=(done,total)=>{
+    const p=total>0?Math.floor(done*100/total):0;
+    $('ff').style.width=p+'%';
+    $('fi').textContent=total>0?p+'٪ — '+mb(done)+' / '+mb(total):mb(done);
+  };
+  window.appEnd=(state,name)=>{
+    running=false;
+    $('fc').textContent=tx('بستن','بندول');
+    $('fs').textContent=state==='ok'?tx('ذخیره شد: Downloads/','خوندي شو: Downloads/')+name
+      :state==='cancel'?tx('دانلود لغو شد.','ډاونلوډ لغوه شو.'):tx('دانلود نشد. انترنت را بررسی کنید.','ډاونلوډ نه شو. انټرنټ وګورئ.');
+    $('fo').textContent=tx('باز کردن دانلودها','ډاونلوډونه خلاص کړئ');
+    $('fo').style.display=state==='ok'?'inline-block':'none';
+  };
+  $('fc').onclick=()=>{ if(running) App.appCancel(); else box.style.display='none'; };
+  $('fo').onclick=()=>App.showDownloads();
+  let dy=null;
+  box.onpointerdown=e=>{ if(e.target.tagName==='BUTTON') return; dy=e.clientY-box.offsetTop; box.setPointerCapture(e.pointerId); };
+  box.onpointermove=e=>{
+    if(dy===null) return;
+    box.style.bottom='auto';
+    box.style.top=Math.max(0,Math.min(innerHeight-box.offsetHeight,e.clientY-dy))+'px';
+  };
+  box.onpointerup=box.onpointercancel=()=>{ dy=null; };
+})();
+</script>
+<script>
+(function(){
+  [['دانلود فقط صدا','یوازې غږ ډاونلوډ کړئ'],['تاریخچه','تاریخچه'],['ورود به حساب Instagram','Instagram حساب ته ننوتل'],['خروج از حساب','له حساب څخه وتل'],
+   ['این پست به ورود با حساب نیاز دارد.','دا پوسټ حساب ته ننوتلو ته اړتیا لري.'],['اینستاگرام محدودیت گذاشته است. بعداً دوباره امتحان کنید.','انسټاګرام محدودیت لګولی. وروسته بیا هڅه وکړئ.'],
+   ['انترنت را بررسی کنید.','انټرنټ وګورئ.'],['حافظهٔ گوشی پر است.','د موبایل حافظه ډکه ده.'],['صدای جداگانه برای این ویدیو پیدا نشد.','د دې ویډیو جلا غږ ونه موندل شو.'],
+   ['دانلود نشد. پیوند را بررسی کنید.','ډاونلوډ ونه شو. لینک وګورئ.'],['دانلود لغو شد','ډاونلوډ لغوه شو']].forEach(x=>ps.set(x[0],x[1]));
+  const button=(text,act)=>{ const b=document.createElement('button'); b.className='b light'; b.textContent=text; b.onclick=act; return b; };
+  dl.after(button('دانلود فقط صدا',()=>App.audio(url.value)));
+  document.getElementById('s3').append(button('ورود به حساب Instagram',()=>tab(1)),button('خروج از حساب',()=>App.logout()));
+  const hist=document.createElement('div'); hist.className='card'; hist.style.marginTop='0';
+  files.after(hist);
+  window.thumb=(name,src)=>files.querySelectorAll('img').forEach(i=>{ if(i.dataset.n===name&&src) i.src=src; });
+  function history(){
+    hist.textContent='';
+    const h=document.createElement('h3'); h.textContent='تاریخچه'; hist.append(h);
+    JSON.parse(App.history()).forEach(x=>{
+      const row=document.createElement('div'); row.className='row';
+      const t=document.createElement('span'); t.textContent=(x.audio?'🎵 ':'🎬 ')+x.url;
+      const s=document.createElement('small'); s.textContent=x.status;
+      row.append(t,s); row.onclick=()=>{ tab(0); setUrl(x.url); }; hist.append(row);
+    });
+  }
+  const oldTab=tab;
+  tab=function(n){ oldTab(n); if(n==2&&window.App) history(); };
+  let was=false;
+  window.svc=(running,p,message,waiting)=>{
+    bar.value=p; bar.style.display=running?'block':'none';
+    const text=message+(running&&waiting?' (+'+waiting.toLocaleString('fa-IR')+')':'');
+    if(message) msg.textContent=text;
+    if(was&&!running&&document.getElementById('s2').classList.contains('on')) tab(2);
+    was=running;
+  };
+})();
+</script>
+<style>
+body>header,body.plain>header,#info>header{min-height:210px}
+#msg{margin-top:12px}
+.appicon{display:block;width:96px;height:96px;margin:0 auto 14px;border-radius:24px;border:3px solid #fff9;
+  box-shadow:0 14px 24px #0006,0 4px 8px #0004;filter:saturate(1.1)}
+#hicon{display:none}
+body.home>header #hicon{display:block}
+body.home>header h1{display:none!important}
+html,body,#drawer,#drawer aside{touch-action:pan-y}
+#drawer{background:#0000;transition:background-color .3s ease}
+#drawer aside{transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.8,.3,1);will-change:transform}
+#drawer.drag,#drawer.drag aside{transition:none}
+</style>
+<script>
+(function(){
+  if(window.App&&App.icon){
+    const src=App.icon();
+    const make=id=>{ const i=new Image(); i.src=src; i.className='appicon'; i.alt='اینستا دانلودر'; if(id) i.id=id; return i; };
+    document.querySelector('body>header h1').before(make('hicon'));
+    document.getElementById('about').prepend(make());
+    document.body.classList.add('home');
+    const oldTab=tab;
+    tab=function(n){ oldTab(n); document.body.classList.toggle('home',n==0); };
+  }
+})();
+</script>
+<script>
+(function(){
+  const box=document.getElementById('drawer'), side=box.querySelector('aside');
+  let opened=false, timer, start=null;
+  const set=p=>{ side.style.transform='translateX('+(1-p)*100+'%)'; box.style.backgroundColor='rgba(0,0,0,'+0.47*p+')'; };
+  const show=()=>{ clearTimeout(timer); box.style.display='block'; side.offsetWidth; };
+  window.drawer=open=>{
+    if(!open&&box.style.display!=='block') return;
+    show(); box.classList.remove('drag'); opened=open; set(open?1:0);
+    if(!open) timer=setTimeout(()=>box.style.display='none',320);
+  };
+  const oldBack=window.goBack;
+  window.goBack=()=>{
+    const over=['tour','pop'].some(id=>getComputedStyle(document.getElementById(id)).display!=='none');
+    if(opened&&!over){ drawer(false); return true; }
+    return oldBack();
+  };
+  // منو همراه انگشت حرکت می‌کند
+  document.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    const blocked=e.touches.length>1||e.target.closest('input,textarea,#flt,#tour,#pop')||(!opened&&getComputedStyle(info).display!=='none');
+    start=blocked?null:{x:t.clientX,y:t.clientY,base:opened?1:0,drag:false,lx:t.clientX,lt:e.timeStamp,v:0,p:opened?1:0};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!start) return;
+    const t=e.touches[0], dx=t.clientX-start.x, dy=t.clientY-start.y;
+    if(!start.drag){
+      if(Math.abs(dx)<10&&Math.abs(dy)<10) return;
+      if(Math.abs(dx)<Math.abs(dy)||(start.base?dx<0:dx>0)){ start=null; return; }
+      start.drag=true; show(); box.classList.add('drag');
+    }
+    start.p=Math.max(0,Math.min(1,start.base-dx/side.offsetWidth));
+    start.v=(t.clientX-start.lx)/Math.max(1,e.timeStamp-start.lt);
+    start.lx=t.clientX; start.lt=e.timeStamp;
+    set(start.p);
+  },{passive:true});
+  const end=e=>{
+    if(start&&start.drag){
+      const fast=Math.abs(start.v)>0.35&&e.timeStamp-start.lt<100;
+      drawer(fast?start.v<0:start.p>0.5);
+    }
+    start=null;
+  };
+  document.addEventListener('touchend',end);
+  document.addEventListener('touchcancel',end);
+})();
+</script>
+<script>
+(function(){
+  const oldTab=tab;
+  tab=function(n){
+    oldTab(n);
+    if(!window.App||!App.hideBrowser) return;
+    if(n==1) App.browse(Math.round(document.querySelector('nav').offsetHeight*devicePixelRatio));
+    else App.hideBrowser();
+  };
+})();
+</script>
 </body>
 </html>
+ 
