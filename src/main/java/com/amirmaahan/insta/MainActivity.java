@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
                 FFmpeg.getInstance().init(getApplicationContext());
                 try {
                     YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(),
-                            YoutubeDL.UpdateChannel.STABLE);
+                            YoutubeDL.UpdateChannel._STABLE);
                 } catch (Exception ignored) { }
                 runOnUiThread(() -> {
                     download.setEnabled(true);
