@@ -51,6 +51,11 @@ public class DownloadService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         lastStart = startId;
+        if (intent != null && "cancel".equals(intent.getAction())) {
+            if (running) cancel();
+            else stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         startForeground(1, note("در حال دانلود…", 0));
         synchronized (queue) {
             if (!running) {
@@ -70,6 +75,10 @@ public class DownloadService extends Service {
         } else b = new Notification.Builder(this);
         return b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(text)
                 .setProgress(100, p, false).setOnlyAlertOnce(true)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "لغو",
+                        PendingIntent.getService(this, 1,
+                                new Intent(this, DownloadService.class).setAction("cancel"),
+                                PendingIntent.FLAG_IMMUTABLE))
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                         PendingIntent.FLAG_IMMUTABLE))
