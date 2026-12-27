@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xFF833AB4);
         FrameLayout root = new FrameLayout(this);
         ui = new WebView(this);
+        ui.setBackgroundColor(0xFF0D0820);
         ui.getSettings().setJavaScriptEnabled(true);
         ui.getSettings().setDomStorageEnabled(true);
         ui.addJavascriptInterface(new Bridge(), "App");
@@ -243,6 +244,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void cancel() {
             DownloadService.cancel();
+        }
+
+        @JavascriptInterface
+        public void copy(String text) {
+            runOnUiThread(() -> {
+                ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
+                        .setPrimaryClip(ClipData.newPlainText("link", text));
+                if (Build.VERSION.SDK_INT < 33)
+                    Toast.makeText(MainActivity.this, "پیوند کپی شد", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @JavascriptInterface
+        public void clearHistory() {
+            getSharedPreferences("history", MODE_PRIVATE).edit().clear().apply();
         }
 
         @JavascriptInterface
