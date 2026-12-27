@@ -20,6 +20,10 @@ public class MainActivity extends Activity {
     private WebView ui, browser;
     private LinearLayout overlay;
     private boolean ready, updating, loaded;
+    private boolean resumeBrowser;
+    private LinearLayout floating;
+    private android.widget.TextView floatText;
+    private android.widget.ProgressBar floatBar;
     private final java.util.concurrent.ExecutorService thumbPool =
             java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile boolean appBusy, appCancelled;
@@ -47,17 +51,26 @@ public class MainActivity extends Activity {
         browser = new WebView(this);
         browser.getSettings().setJavaScriptEnabled(true);
         browser.getSettings().setDomStorageEnabled(true);
-        browser.setWebViewClient(new WebViewClient());
-        overlay.addView(browser, new LinearLayout.LayoutParams(-1, 0, 1));
-        Button get = new Button(this);
-        get.setText("دانلود این ویدیو");
-        get.setOnClickListener(v -> {
-            String u = browser.getUrl();
-            overlay.setVisibility(8);
-            start(u);
-            js("tab(0)");
+        browser.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String u) { v.evaluateJavascript(VIDEO_BUTTONS, null); }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String u) {
+                if (!u.startsWith("instadl://")) return false;
+                if (!ready || updating) {
+                    Toast.makeText(MainActivity.this, "کمی صبر کنید.", Toast.LENGTH_SHORT).show();
+                } else {
+                    start(android.net.Uri.parse(u).getQueryParameter("u"));
+                    Toast.makeText(MainActivity.this, "به دانلودها اضافه شد", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
         });
-        overlay.addView(get);
+        FrameLayout page = new FrameLayout(this);
+        page.addView(browser, new FrameLayout.LayoutParams(-1, -1));
+        page.addView(floatingBar(), new FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM));
+        overlay.addView(page, new LinearLayout.LayoutParams(-1, 0, 1));
         overlay.setVisibility(8);
         root.addView(overlay);
         setContentView(root);
@@ -85,6 +98,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         read(intent);
+        resumeBrowser = false;
         overlay.setVisibility(8);
         js("tab(0)");
         refresh();
@@ -118,11 +132,68 @@ public class MainActivity extends Activity {
             js("setUrl(" + JSONObject.quote(shared) + ")");
             shared = null;
         }
+        pasteCopied();
         render();
+    }
+
+    private String lastCopied;
+
+    // پیوند کپی‌شدهٔ اینستاگرام را در کادر خالی قرار می‌دهد
+    private void pasteCopied() {
+        if (!loaded) return;
+        ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        ClipData clip = cm.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return;
+        String text = String.valueOf(clip.getItemAt(0).coerceToText(this)).trim();
+        if (text.equals(lastCopied) || !text.matches("https://(www\\.)?instagram\\.com/([\\w.]+/)?(p|reel|reels|tv|stories|share)/\\S+")) return;
+        lastCopied = text;
+        js("if(!url.value) setUrl(" + JSONObject.quote(text) + ")");
+    }
+
+    // از اندروید ۱۰ کلیپ‌بورد فقط وقتی برنامه روی صفحه است خوانده می‌شود
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) pasteCopied();
+    }
+
+    // نوار شناور دانلود روی مرورگر داخلی
+    private LinearLayout floatingBar() {
+        int pad = (int) (12 * getResources().getDisplayMetrics().density);
+        floating = new LinearLayout(this);
+        floating.setOrientation(LinearLayout.VERTICAL);
+        floating.setBackgroundColor(0xF2201C24);
+        floating.setPadding(pad, pad, pad, pad);
+        floatText = new android.widget.TextView(this);
+        floatText.setTextColor(0xFFFFFFFF);
+        floatBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        android.widget.Button stop = new android.widget.Button(this);
+        stop.setText("لغو");
+        stop.setOnClickListener(v -> DownloadService.cancel());
+        floating.addView(floatText);
+        floating.addView(floatBar, new LinearLayout.LayoutParams(-1, -2));
+        floating.addView(stop, new LinearLayout.LayoutParams(-2, -2));
+        floating.setVisibility(8);
+        return floating;
+    }
+
+    private final Runnable hideFloating = () -> floating.setVisibility(8);
+
+    private void showProgress() {
+        floatText.setText(DownloadService.message);
+        floatBar.setProgress((int) DownloadService.progress);
+        if (DownloadService.running) {
+            floating.removeCallbacks(hideFloating);
+            floating.setVisibility(0);
+        } else if (floating.getVisibility() == 0) {
+            floating.removeCallbacks(hideFloating);
+            floating.postDelayed(hideFloating, 3000);
+        }
     }
 
     private void render() {
         runOnUiThread(() -> {
+            showProgress();
             if (loaded) js("window.svc&&svc(" + DownloadService.running + "," + DownloadService.progress
                     + "," + JSONObject.quote(DownloadService.message) + "," + DownloadService.waiting() + ")");
         });
@@ -159,6 +230,38 @@ public class MainActivity extends Activity {
         DownloadService.add(this, url, audio);
         js("setUrl('')");
     }
+
+    // دکمهٔ دانلود روی هر ویدیو در مرورگر داخلی
+    private static final String VIDEO_BUTTONS =
+              "(function(){ "
+            + "if(window.__idl) return; window.__idl=true; "
+            + "var map=new Map(), re=/\\/(p|reel|reels|tv|stories)\\/[^\\/]+/; "
+            + "function update(){ "
+            + "var dialog=document.querySelector('[role=dialog] video'); "
+            + "var vids=Array.prototype.slice.call(document.querySelectorAll('video')); "
+            + "var best=null, most=0; "
+            + "vids.forEach(function(v){ var r=v.getBoundingClientRect(), h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); if(h>most&&(!dialog||v.closest('[role=dialog]'))){ most=h; best=v; } }); "
+            + "map.forEach(function(b,v){ if(!v.isConnected){ b.remove(); map.delete(v); } }); "
+            + "vids.forEach(function(v){ "
+            + "var b=map.get(v); "
+            + "if(!b){ "
+            + "b=document.createElement('button'); b.textContent='⬇ دانلود'; "
+            + "b.style.cssText='position:fixed;z-index:2147483647;border:0;border-radius:20px;padding:9px 14px;background:#c2185b;color:#fff;font-size:14px;font-weight:bold;box-shadow:0 2px 8px #0006'; "
+            + "b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); location.href='instadl://get?u='+encodeURIComponent(b.dataset.u); }; "
+            + "document.body.appendChild(b); map.set(v,b); "
+            + "} "
+            + "var art=v.closest('article'), a=art&&art.querySelector('a[href*=\"/p/\"],a[href*=\"/reel/\"]'); "
+            + "var link=a?a.href:(v===best&&re.test(location.pathname)?location.href:''); "
+            + "var r=v.getBoundingClientRect(); "
+            + "var show=link&&r.bottom>70&&r.top<innerHeight-60&&r.width>100&&(!dialog||v.closest('[role=dialog]')); "
+            + "b.dataset.u=link.replace(/\\/liked_by\\/.*|\\/c\\/.*/,'/'); "
+            + "b.style.display=show?'block':'none'; "
+            + "b.style.top=Math.max(r.top+10,60)+'px'; b.style.left=(r.left+10)+'px'; "
+            + "}); "
+            + "} "
+            + "setInterval(update,400); "
+            + "addEventListener('scroll',update,true); "
+            + "})(); ";
 
     private static final String ADS = "https://parmisstore.pages.dev/";
 
@@ -199,21 +302,34 @@ public class MainActivity extends Activity {
                     }
                     ready.put(new JSONObject().put("title", title)
                             .put("desc", p.isNull("description") ? "" : p.optString("description").trim())
-                            .put("image", name).put("adult", ADULT.matcher(all).find()));
+                            .put("image", name).put("url", address).put("adult", ADULT.matcher(all).find()));
                     // تبلیغ‌ها منتظر پایان همهٔ دانلودها نمی‌مانند
-                    if (ready.length() == 6) publishAds(ready);
+                    if (ready.length() == 10 && !new File(adsDir(), "ads.json").exists()) publishAds(ready);
                 } catch (Exception ignored) { }
             }
-            if (ready.length() > 0) publishAds(ready);
+            if (ready.length() > 0) {
+                publishAds(ready);
+                removeOldImages(ready);
+            }
         } catch (Exception ignored) {
             // بدون انترنت، تبلیغ‌های ذخیره‌شدهٔ قبلی می‌مانند
+        }
+    }
+
+    // تصویر محصولاتی که دیگر در فهرست نیستند پاک می‌شود
+    private void removeOldImages(JSONArray list) {
+        java.util.HashSet<String> keep = new java.util.HashSet<>();
+        for (int i = 0; i < list.length(); i++) keep.add(list.optJSONObject(i).optString("image"));
+        File[] files = adsDir().listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (f.getName().startsWith("img") && !keep.contains(f.getName())) f.delete();
         }
     }
 
     private void publishAds(JSONArray list) throws Exception {
         File file = new File(adsDir(), "ads.json");
         // در اولین دانلود زود نشان داده می‌شود؛ فهرست کامل قبلی با فهرست ناقص عوض نمی‌شود
-        if (list.length() == 6 && file.exists()) return;
         try (java.io.OutputStream out = new java.io.FileOutputStream(file)) {
             out.write(list.toString().getBytes("UTF-8"));
         }
@@ -366,6 +482,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void audio(String url) {
             runOnUiThread(() -> start(url.trim(), true));
+        }
+
+        @JavascriptInterface
+        public void adShown() {
+            runOnUiThread(() -> {
+                if (overlay.getVisibility() != 0) return;
+                resumeBrowser = true;
+                overlay.setVisibility(8);
+            });
+        }
+
+        @JavascriptInterface
+        public void adClosed() {
+            runOnUiThread(() -> {
+                if (resumeBrowser) overlay.setVisibility(0);
+                resumeBrowser = false;
+            });
         }
 
         @JavascriptInterface
@@ -590,4 +723,3 @@ public class MainActivity extends Activity {
         });
     }
 }
- 
