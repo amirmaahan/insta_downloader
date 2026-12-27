@@ -844,7 +844,7 @@ html,body,#drawer,#drawer aside{touch-action:pan-y}
   // منو همراه انگشت حرکت می‌کند
   document.addEventListener('touchstart',e=>{
     const t=e.touches[0];
-    const blocked=e.touches.length>1||e.target.closest('input,textarea,#flt,#tour,#pop,#hpop,#splash')||(!opened&&getComputedStyle(info).display!=='none');
+    const blocked=e.touches.length>1||e.target.closest('input,textarea,#flt,#tour,#pop,#hpop,#splash,.ad,#adpop')||(!opened&&getComputedStyle(info).display!=='none');
     start=blocked?null:{x:t.clientX,y:t.clientY,base:opened?1:0,drag:false,lx:t.clientX,lt:e.timeStamp,v:0,p:opened?1:0};
   },{passive:true});
   document.addEventListener('touchmove',e=>{
@@ -960,6 +960,106 @@ body.saved #hbtn{display:flex}
   };
   reset(); list.after(clear);
   document.getElementById('hbtn').addEventListener('click',reset);
+})();
+</script>
+<style>
+.ad{display:none;margin:0 14px 16px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 3px 12px #0002;position:relative;z-index:1}
+#s2 .ad{margin-top:-48px}#s2 .ad.on+#files{margin-top:0}
+.ad.on{display:block}
+.adhead{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:12px;color:#888}
+.adhead em{font-style:normal;background:#fce4ec;color:#c2185b;border-radius:8px;padding:2px 8px}
+.adhead button{border:0;background:none;color:#c2185b;font-size:16px}
+.adview{overflow:hidden;direction:ltr}.adtrack{display:flex;transition:transform .5s}
+.adcard{flex:0 0 100%;display:flex;gap:12px;align-items:center;padding:8px 12px 12px;direction:rtl;text-align:right}
+.adpic{width:92px;height:92px;flex:none;border-radius:14px;object-fit:cover;background:#fce4ec}
+.lock{display:flex;align-items:center;justify-content:center;background:#2a1f28;color:#fff;font-weight:bold;font-size:24px}
+.adcard b{display:block;font-size:14px;margin-bottom:8px}
+.adbtn{display:inline-block;border:0;border-radius:20px;background:#25d366;color:#fff;padding:8px 18px;font-weight:bold}
+#adpop{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center}
+#adbox{width:min(500px,92vw);max-height:min(560px,86vh);overflow:auto;background:#fff;border-radius:24px;padding:16px;text-align:center}
+#adbox .adpic{width:100%;height:min(280px,38vh);object-fit:contain}
+#adbox .ad{margin:0;box-shadow:none}#adbox .adbtn,#adbox .b{width:100%;margin-top:10px}
+.dark .ad,.dark #adbox{background:#201c24;color:#eee}
+</style>
+<div id="adpop"><div id="adbox"></div></div>
+<script>
+(function(){
+  if(!window.App||!App.ads) return;
+  const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text) e.textContent=text; return e; };
+  const store=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; };
+  const adult=()=>store('adult')==='1', hidden=p=>p.adult&&!adult(), pop=document.getElementById('adpop'), box=document.getElementById('adbox');
+  const all=()=>{ try{ return JSON.parse(App.ads()); }catch(e){ return []; } };
+  // شش محصول تازه؛ تا همه دیده نشوند تکرار نمی‌شود
+  function batch(){
+    const list=all(); let seen=JSON.parse(store('adSeen')||'[]');
+    let next=list.filter(p=>!seen.includes(p.image));
+    if(next.length<Math.min(6,list.length)){
+      seen=next.map(p=>p.image);
+      next=next.concat(list.filter(p=>!seen.includes(p.image)).sort(()=>Math.random()-.5));
+    }
+    next=next.slice(0,6);
+    store('adSeen',JSON.stringify(seen.concat(next.map(p=>p.image).filter(i=>!seen.includes(i)))));
+    return next;
+  }
+  function picture(p){
+    if(hidden(p)) return el('div','adpic lock','+18');
+    const i=el('img','adpic'); i.src=App.adImage(p.image); i.alt=p.title; return i;
+  }
+  const order=p=>{ const b=el('button','adbtn','سفارش در واتساپ'); b.onclick=e=>{ e.stopPropagation(); App.link('https://wa.me/93790416918?text='+encodeURIComponent('سلام، می‌خواهم سفارش بدهم: '+p.title)); }; return b; };
+  const close=()=>pop.style.display='none';
+  pop.onclick=e=>{ if(e.target===pop) close(); };
+  const closer=()=>{ const b=el('button','b light','بستن'); b.onclick=close; return b; };
+  function detail(p){
+    box.textContent='';
+    if(hidden(p)){
+      const yes=el('button','b','۱۸ سال یا بیشتر دارم'); yes.onclick=()=>{ store('adult','1'); slots.forEach(s=>s.draw()); detail(p); };
+      box.append(picture(p),el('h3','','محصول مخصوص بزرگ‌سالان'),yes,closer());
+    } else box.append(picture(p),el('h3','',p.title),el('p','',p.desc||''),el('b','',p.price||''),order(p),closer());
+    pop.style.display='flex';
+  }
+  function slider(){
+    const root=el('div','ad'), head=el('div','adhead'), view=el('div','adview'), track=el('div','adtrack');
+    let items=[], n=0, x=0, swiped=false;
+    const shop=el('span','','فروشگاه پارمیس '), again=el('button','','↻'); shop.append(again);
+    head.append(el('em','','تبلیغ'),shop); view.append(track); root.append(head,view);
+    const go=i=>{ n=(i+items.length)%items.length||0; track.style.transform='translateX('+(-100*n)+'%)'; };
+    root.draw=()=>{
+      track.textContent='';
+      items.forEach(p=>{
+        const c=el('div','adcard'), info=el('div');
+        info.append(el('b','',hidden(p)?'محصول مخصوص بزرگ‌سالان':p.title),order(p));
+        if(hidden(p)) info.lastChild.textContent='تأیید سن';
+        if(hidden(p)) info.lastChild.onclick=null;
+        c.append(picture(p),info); c.onclick=()=>{ if(!swiped) detail(p); }; track.append(c);
+      });
+      root.classList.toggle('on',items.length>0); if(items.length) go(n);
+    };
+    root.load=()=>{ items=batch(); n=0; root.draw(); };
+    again.onclick=root.load;
+    view.addEventListener('touchstart',e=>{ x=e.touches[0].clientX; swiped=false; },{passive:true});
+    view.addEventListener('touchend',e=>{ const d=e.changedTouches[0].clientX-x; if(Math.abs(d)>40&&items.length){ swiped=true; go(n+(d<0?1:-1)); } },{passive:true});
+    setInterval(()=>{ if(items.length&&!document.hidden) go(n+1); },4000);
+    return root;
+  }
+  const home=slider(), saved=slider(), done=slider(), slots=[home,saved,done];
+  document.querySelector('#s0 .card').after(home);
+  files.before(saved);
+  home.load();
+  window.adsReady=()=>{ if(!home.classList.contains('on')) home.load(); };
+  setTimeout(()=>App.adsSync(),30000);
+  const oldTab=tab;
+  tab=function(n){ oldTab(n); if(n==2) saved.load(); };
+  const oldSvc=window.svc; let was=false;
+  window.svc=(running,p,message,waiting)=>{
+    oldSvc(running,p,message,waiting);
+    if(was&&!running&&message==='ذخیره شد ✓'){
+      done.load();
+      if(done.classList.contains('on')){ box.textContent=''; box.append(el('h3','','ذخیره شد ✓'),done,closer()); pop.style.display='flex'; }
+    }
+    was=running;
+  };
+  const oldBack=window.goBack;
+  window.goBack=()=>{ if(pop.style.display==='flex'){ close(); return true; } return oldBack(); };
 })();
 </script>
 </body>
